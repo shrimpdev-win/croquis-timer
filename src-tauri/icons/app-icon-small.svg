@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- 16–48px variant of app-icon.svg: no crosshair/glow/beacon, thicker ring and figure so it survives downscaling. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#25282F"/>
+      <stop offset="100%" stop-color="#111216"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#FF7A59"/>
+      <stop offset="100%" stop-color="#FFB547"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="976" height="976" rx="232" fill="url(#bg)"/>
+  <circle cx="512" cy="530" r="318" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="96"/>
+  <path d="M 512 212 A 318 318 0 1 1 194 530" fill="none" stroke="url(#ring)" stroke-width="104" stroke-linecap="round"/>
+  <rect x="432" y="56" width="160" height="64" rx="32" fill="url(#ring)"/>
+  <g stroke="#FFF2E6" stroke-linecap="round" fill="none">
+    <circle cx="528" cy="372" r="66" fill="#FFF2E6" stroke="none"/>
+    <path d="M 516 466 L 506 600" stroke-width="86"/>
+    <path d="M 496 486 L 384 580" stroke-width="58"/>
+    <path d="M 536 478 L 664 380" stroke-width="58"/>
+    <path d="M 494 612 L 430 752" stroke-width="64"/>
+    <path d="M 518 612 L 598 748" stroke-width="64"/>
+  </g>
+</svg>

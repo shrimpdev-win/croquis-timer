@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Croquis Timer",
+  "version": "1.0.0",
+  "identifier": "com.shrimpdev.croquis-timer",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Croquis Timer",
+        "width": 1280,
+        "height": 800,
+        "minWidth": 720,
+        "minHeight": 480,
+        "resizable": true,
+        "decorations": false,
+        "shadow": true,
+        "backgroundColor": "#0E0F12",
+        "dragDropEnabled": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; img-src 'self' asset: http://asset.localhost https://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'self'",
+      "assetProtocol": {
+        "enable": true,
+        "scope": []
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi"
+    ],
+    "publisher": "shrimpdev",
+    "copyright": "Copyright © 2026 shrimpdev",
+    "category": "GraphicsAndDesign",
+    "homepage": "https://shrimpdev.win/ko/programs/croquis-timer/",
+    "shortDescription": "내 폴더의 참고 사진으로 30초·1분·2분·5분 크로키를 연습하는 무료 오프라인 타이머",
+    "longDescription": "크로키 타이머는 내 컴퓨터에 모아 둔 인체·참고 사진 폴더를 골라 정해진 시간마다 사진을 넘기며 크로키를 연습하는 무료 오프라인 데스크톱 앱입니다. 30초·1분·2분·5분 프리셋과 18장·27분 표준 클래스처럼 단계를 이어 가는 루틴, 흑백·명도 단계 보기, 좌우·상하 반전, 그리드, 항상 위 미니 창, 완주 리캡과 연습 기록을 지원합니다. 사진은 어디에도 올리지 않으며 한국어·English·日本語·简体中文 화면을 제공합니다.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "sidebarImage": "installer/nsis-sidebar.bmp",
+        "headerImage": "installer/nsis-header.bmp",
+        "uninstallerHeaderImage": "installer/nsis-header.bmp",
+        "languages": [
+          "Korean",
+          "English",
+          "Japanese",
+          "SimpChinese"
+        ],
+        "displayLanguageSelector": false,
+        "installMode": "currentUser"
+      },
+      "wix": {
+        "language": [
+          "ko-KR",
+          "en-US"
+        ],
+        "bannerPath": "installer/wix-banner.bmp",
+        "dialogImagePath": "installer/wix-dialog.bmp"
+      }
+    }
+  }
+}

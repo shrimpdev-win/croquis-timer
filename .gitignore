@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/
+
+# Logs & temporary
+*.log
+.DS_Store
+Thumbs.db
+output/
+
+# Editor / env
+.vscode/
+.idea/
+.env*
+
+# Test artifacts
+test-results/
+playwright-report/
+qa-artifacts/
+
+# Internal design drafts
+docs/design/

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22252C"/>
+      <stop offset="55%" stop-color="#17191E"/>
+      <stop offset="100%" stop-color="#0F1014"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#FF7A59"/>
+      <stop offset="52%" stop-color="#FF974F"/>
+      <stop offset="100%" stop-color="#FFB547"/>
+    </linearGradient>
+    <linearGradient id="fig" x1="0.2" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#FFF5EB"/>
+      <stop offset="100%" stop-color="#E7CFC0"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="48%">
+      <stop offset="0%" stop-color="#FF7A59" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF7A59" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ringShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#FF7A59" flood-opacity="0.34"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded darkroom squircle canvas -->
+  <rect x="44" y="44" width="936" height="936" rx="224" fill="url(#bg)"/>
+  <rect x="48" y="48" width="928" height="928" rx="220" fill="none" stroke="rgba(255,255,255,0.11)" stroke-width="8"/>
+  <circle cx="512" cy="512" r="420" fill="url(#glow)"/>
+
+  <!-- Subtle darkroom croquis grid crosshairs -->
+  <g stroke="rgba(255,255,255,0.06)" stroke-width="5">
+    <line x1="512" y1="150" x2="512" y2="874"/>
+    <line x1="150" y1="512" x2="874" y2="512"/>
+  </g>
+
+  <!-- Background timer track -->
+  <circle cx="512" cy="512" r="326" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="44"/>
+
+  <!-- Luminous coral-to-amber croquis timer progress arc (270 deg) -->
+  <path d="M 512 186 A 326 326 0 1 1 186 512"
+        fill="none" stroke="url(#ring)" stroke-width="46" stroke-linecap="round"
+        filter="url(#ringShadow)"/>
+
+  <!-- Stopwatch top crown tick -->
+  <rect x="456" y="102" width="112" height="32" rx="16" fill="url(#ring)"/>
+
+  <!-- Expressive minimalist croquis gesture silhouette inside the ring -->
+  <g fill="url(#fig)">
+    <!-- Head -->
+    <circle cx="526" cy="340" r="48"/>
+    <!-- Dynamic S-curve torso + contrapposto hip -->
+    <path d="M 462 414 C 492 396, 560 402, 580 434 C 594 468, 566 544, 548 594 C 514 602, 474 584, 464 544 C 454 498, 446 446, 462 414 Z"/>
+    <!-- Gestural sweeping arms -->
+    <path d="M 470 436 C 424 446, 384 480, 356 534" fill="none" stroke="url(#fig)" stroke-width="38" stroke-linecap="round"/>
+    <path d="M 564 434 C 618 408, 666 368, 704 316" fill="none" stroke="url(#fig)" stroke-width="38" stroke-linecap="round"/>
+    <!-- Dynamic stride legs -->
+    <path d="M 494 574 C 476 642, 446 704, 412 758" fill="none" stroke="url(#fig)" stroke-width="42" stroke-linecap="round"/>
+    <path d="M 538 576 C 566 636, 594 694, 628 748" fill="none" stroke="url(#fig)" stroke-width="42" stroke-linecap="round"/>
+  </g>
+
+  <!-- Active timer progress beacon dot -->
+  <circle cx="186" cy="512" r="30" fill="#FFB547"/>
+  <circle cx="186" cy="512" r="14" fill="#17191E"/>
+</svg>
