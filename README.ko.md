@@ -25,7 +25,7 @@
   <img src="docs/screenshots/main-light.ko.png" alt="27분 표준 클래스로 연습 중인 크로키 타이머 화면">
 </picture>
 
-<sub>스크린샷의 목각 인형 그림은 예시용으로 직접 만든 이미지입니다.</sub>
+<sub>스크린샷의 예시 사진은 위키미디어 공용의 퍼블릭 도메인·CC0 사진입니다.</sub>
 
 ## 다운로드 및 설치
 

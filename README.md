@@ -25,7 +25,7 @@ A free, offline desktop timer for gesture and figure drawing practice with refer
   <img src="docs/screenshots/main-light.png" alt="Croquis Timer running the 27-minute standard class">
 </picture>
 
-<sub>The wooden mannequin images in the screenshots are original sample artwork made for this project.</sub>
+<sub>The sample photos in the screenshots are public-domain / CC0 photos from Wikimedia Commons.</sub>
 
 ## Download and install
 
