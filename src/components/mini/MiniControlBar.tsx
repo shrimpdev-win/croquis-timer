@@ -15,7 +15,7 @@ export function MiniControlBar({ app }: { app: CroquisApp }) {
     <div className="mini-controlbar" role="toolbar" aria-label={t('a11y.controls')}>
       {app.hasItems && (
         <div className={`mini-progress${tone}${warn ? ' is-warn' : ''}`} aria-hidden="true">
-          <i style={{ width: `${(frac * 100).toFixed(2)}%` }} />
+          <i style={{ transform: `scaleX(${frac.toFixed(4)})` }} />
         </div>
       )}
       <div className="mini-cb-side">
@@ -31,7 +31,7 @@ export function MiniControlBar({ app }: { app: CroquisApp }) {
           disabled={disabled}
           onClick={app.toggleCurrentBookmark}
         />
-        <IconButton icon="i-flip" size={28} tipPlacement="top" tipAlign="start" label={t('control.flip')} shortcut="F" pressed={app.flip} onClick={app.toggleFlip} />
+        <IconButton icon="i-flip" size={28} tipPlacement="top" tipAlign="start" label={t('ribbon.flipH')} shortcut="F" pressed={app.flip} onClick={app.toggleFlip} />
       </div>
       <div className="mini-cb-center">
         <IconButton icon="i-prev" size={28} tipPlacement="top" label={t('control.prev')} shortcut="←" disabled={disabled} onClick={() => app.stepCard(-1)} />

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Croquis Timer Setup</title>
+<style>__CSS__</style>
+</head>
+<body>
+<svg class="gesture" viewBox="0 0 440 260" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M-20 196C54 120 122 70 214 64s150 40 246-34"/><path d="M-12 232C70 170 150 128 236 128s132 22 220-46"/><path d="M40 30c46 24 96 30 150 18"/></svg>
+<header id="drag">
+<div id="lang" class="seg" role="radiogroup"><span class="thumb" aria-hidden="true"></span><button type="button" role="radio" data-lang="ko" lang="ko">한국어</button><button type="button" role="radio" data-lang="en" lang="en">English</button></div>
+<button type="button" id="close" class="icon-btn"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3l8 8M3 11l8-8"/></svg></button>
+</header>
+<main>
+<section id="hero">
+<div class="mark"><img draggable="false" width="88" height="88" alt="" src="data:image/png;base64,__ICON__"><span class="seal" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.2 8.4l2.4 2.3 5.2-5.4"/></svg></span></div>
+<h1>Croquis Timer</h1>
+<div id="chip" class="chip num"><span id="from"></span><svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M9 4.5 12.5 8 9 11.5"/></svg><span id="to"></span></div>
+<p id="message" role="status" aria-live="polite"></p>
+</section>
+<div id="stage">
+<section id="p-options" class="panel group">
+<button type="button" id="o-desk" class="row" role="switch" aria-checked="false"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="2"/><path d="M7 16.5h6M10 13.5v3"/></svg></span><span class="text"><b></b><small></small></span><i class="switch" aria-hidden="true"></i></button>
+<button type="button" id="o-auto" class="row" role="switch" aria-checked="false"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.6 1.6"/></svg></span><span class="text"><b></b><small></small></span><i class="switch" aria-hidden="true"></i></button>
+</section>
+<section id="p-steps" class="panel group" hidden>
+<ol class="steps">
+<li data-step="verify"><span class="dot" aria-hidden="true"></span><span class="label"></span></li>
+<li data-step="installing"><span class="dot" aria-hidden="true"></span><span class="label"></span></li>
+<li data-step="options"><span class="dot" aria-hidden="true"></span><span class="label"></span></li>
+</ol>
+<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+<p id="detail" class="num"></p>
+</section>
+<section id="p-notice" class="panel group" hidden>
+<span class="notice-icon" aria-hidden="true"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.5"/><path d="M10 6v5M10 14h.01"/></svg></span>
+<span class="text"><b id="n-title"></b><small id="n-detail"></small></span>
+</section>
+</div>
+<div id="path" dir="ltr"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4.5c0-.8.7-1.5 1.5-1.5h2.8l1.4 1.5h4.8c.8 0 1.5.7 1.5 1.5v5.5c0 .8-.7 1.5-1.5 1.5h-9c-.8 0-1.5-.7-1.5-1.5z"/></svg><span></span></div>
+<button type="button" id="btn-go" class="cta"><span class="spinner" aria-hidden="true"></span><span id="go-label"></span></button>
+<footer><span>shrimpdev</span><span class="sep" aria-hidden="true"></span><button type="button" id="license">GPL-3.0</button></footer>
+</main>
+<dialog id="sheet" aria-labelledby="sheet-title">
+<div class="grabber" aria-hidden="true"></div>
+<strong id="sheet-title">GNU GPL 3.0</strong>
+<p id="legal"></p>
+<p id="source" class="source" dir="ltr">github.com/shrimpdev-win/croquis-timer</p>
+<form method="dialog"><button id="back" class="cta"></button></form>
+</dialog>
+<script>const boot = __BOOT__;
+__JS__</script>
+</body>
+</html>

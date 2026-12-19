@@ -1,4 +1,4 @@
-export type IconSize = 10 | 14 | 16 | 20;
+export type IconSize = 10 | 12 | 14 | 16 | 18 | 20;
 
 export type IconId =
   | 'i-logo'
@@ -47,23 +47,79 @@ export type IconId =
   | 'i-win-min'
   | 'i-win-max'
   | 'i-win-restore'
-  | 'i-win-close';
+  | 'i-win-close'
+  | 'i-search'
+  | 'i-sliders'
+  | 'i-timer'
+  | 'i-class'
+  | 'i-chev-right'
+  | 'i-minus'
+  | 'i-trash'
+  | 'i-recap'
+  | 'i-arrow-right'
+  | 'i-command';
 
-/** SVG sprite. Mounted once at the app root (tone filters live with the stage: they depend on the threshold). */
+/**
+ * SVG sprite. Mounted once at the app root (tone filters live with the stage: they depend on the threshold).
+ * v5: one family — 24-unit grid, 1.5 stroke (`--ico-stroke`), round caps/joins, filled glyphs only for play/pause.
+ */
 export function IconDefs() {
   return (
     <svg className="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+      {/* v2 app mark: obsidian squircle + terracotta chronometer arc drawn by a 45° artist nib */}
       <symbol id="i-logo" viewBox="0 0 24 24">
-        <rect x="2" y="2" width="20" height="20" rx="5" className="logo-bg" />
-        <circle cx="12" cy="12" r="6" className="logo-ring" />
-        <path d="M12 8.5V12l2.2 1.4" className="logo-hand" />
+        <rect x="1" y="1" width="22" height="22" rx="6" className="logo-bg" />
+        <circle cx="12" cy="12" r="7.2" className="logo-track" />
+        <path d="M12 4.8A7.2 7.2 0 1 1 8.6 18.35C7.6 17.55 8.1 16 10.9 13.1" className="logo-arc" />
+        <g transform="translate(10.9 13.1) rotate(-45)">
+          <path d="M0 0C1.8-1.5 4.2-2.2 6.6-2.2V2.2C4.2 2.2 1.8 1.5 0 0Z" className="logo-nib" />
+          <rect x="6.4" y="-2.4" width="2.2" height="4.8" rx="0.5" className="logo-collar" />
+          <path d="M0.6 0H3.6" className="logo-slit" />
+          <circle cx="4.3" cy="0" r="0.55" className="logo-slit-dot" />
+        </g>
       </symbol>
       <symbol id="i-play" viewBox="0 0 24 24">
-        <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" />
+        <path d="M7.5 5.6a1.1 1.1 0 0 1 1.66-.95l10.2 6.4a1.1 1.1 0 0 1 0 1.9l-10.2 6.4A1.1 1.1 0 0 1 7.5 18.4z" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="i-pause" viewBox="0 0 24 24">
-        <rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" />
-        <rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none" />
+        <rect x="6.5" y="5" width="4" height="14" rx="1.3" fill="currentColor" stroke="none" />
+        <rect x="13.5" y="5" width="4" height="14" rx="1.3" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="i-search" viewBox="0 0 24 24">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5 20 20" />
+      </symbol>
+      <symbol id="i-command" viewBox="0 0 24 24">
+        <path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5V15zm0 0H9m0 0v2.5A2.5 2.5 0 1 1 6.5 15H9z" />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M4 8h16M4 16h16" />
+        <circle cx="9" cy="8" r="2.4" className="ico-knob" />
+        <circle cx="15" cy="16" r="2.4" className="ico-knob" />
+      </symbol>
+      <symbol id="i-timer" viewBox="0 0 24 24">
+        <circle cx="12" cy="13.5" r="7" />
+        <path d="M12 10v3.5l2.2 1.4M9.5 3.5h5" />
+      </symbol>
+      <symbol id="i-class" viewBox="0 0 24 24">
+        <rect x="3.5" y="5" width="17" height="14" rx="3" />
+        <path d="M3.5 10.5h17M9.5 10.5V19" />
+      </symbol>
+      <symbol id="i-recap" viewBox="0 0 24 24">
+        <rect x="3.5" y="4" width="17" height="16" rx="3" />
+        <path d="M7 15l3-3 2.5 2.5L17 10" />
+      </symbol>
+      <symbol id="i-arrow-right" viewBox="0 0 24 24">
+        <path d="M5 12h14M13 6l6 6-6 6" />
+      </symbol>
+      <symbol id="i-chev-right" viewBox="0 0 24 24">
+        <path d="M10 7l5 5-5 5" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M6 12h12" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M5 7h14M10 4h4M7 7l.8 11.2A2 2 0 0 0 9.8 20h4.4a2 2 0 0 0 2-1.8L17 7M10.5 11v5M13.5 11v5" />
       </symbol>
       <symbol id="i-prev" viewBox="0 0 24 24">
         <path d="M15 6l-6 6 6 6" />
@@ -134,16 +190,15 @@ export function IconDefs() {
         <path d="M15 4.5l4.5 4.5-1.5 1.5-2-.5-3.5 3.5.5 3.5-1.5 1.5-3.5-3.5L4 19l4-4-3.5-3.5L6 10l3.5.5L13 7l-.5-2z" />
       </symbol>
       <symbol id="i-mini" viewBox="0 0 24 24">
-        <rect x="3" y="4" width="18" height="16" rx="2.5" />
-        <rect x="12" y="12" width="7" height="6" rx="1.2" fill="currentColor" fillOpacity=".35" />
+        <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+        <rect x="12" y="11.5" width="6" height="5.5" rx="1.4" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="i-expand" viewBox="0 0 24 24">
         <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
       </symbol>
-      {/* Zen = hide HUD (eye-off), not fullscreen corners (v3 §7) */}
+      {/* Zen = immersive corners (v5): the photo takes the whole window. */}
       <symbol id="i-zen" viewBox="0 0 24 24">
-        <path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c5 0 8.5 4.3 9.5 7-.4 1-1.2 2.4-2.4 3.7M6.5 6.6C4.6 8 3.2 9.9 2.5 12c1 2.7 4.5 7 9.5 7 1.9 0 3.6-.6 5-1.5" />
-        <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
+        <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
       </symbol>
       <symbol id="i-star" viewBox="0 0 24 24">
         <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9Z" />
@@ -169,7 +224,7 @@ export function IconDefs() {
       </symbol>
       <symbol id="i-gear" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="3" />
-        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+        <path d="M12 3.5v2.2M12 18.3v2.2M3.5 12h2.2M18.3 12h2.2M6 6l1.55 1.55M16.45 16.45 18 18M18 6l-1.55 1.55M7.55 16.45 6 18" />
       </symbol>
       <symbol id="i-moon" viewBox="0 0 24 24">
         <path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />
@@ -207,7 +262,9 @@ export function IconDefs() {
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </symbol>
       <symbol id="i-more" viewBox="0 0 24 24">
-        <path d="M6 12h.01M12 12h.01M18 12h.01" strokeWidth="3" />
+        <circle cx="6" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none" />
+        <circle cx="18" cy="12" r="1.4" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="i-plus" viewBox="0 0 24 24">
         <path d="M12 5v14M5 12h14" />

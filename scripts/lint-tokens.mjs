@@ -16,6 +16,22 @@ const colorFn = /\b(?:rgb|rgba|hsl|hsla)\s*\(/i;
 const shellDimensions = new Set([32, 40, 46, 48, 240, 272, 300, 304, 424, 480, 720]);
 const sizeProperty = /^(?:(?:min-|max-)?(?:width|height|inline-size|block-size)|grid-template-(?:rows|columns)|flex-basis)$/;
 const inlineSize = /^(?:fontSize|lineHeight|(?:min|max)?(?:width|height)|(?:margin|padding|gap|rowGap|columnGap|inset|borderRadius|top|left|right|bottom).*)$/i;
+// DESIGN.md §6 — Apple 2-layer material policy: Liquid Glass is a token, never a literal.
+const glassMaterial = /^(?:none|var\(\s*--glass-blur-(?:regular|clear)\s*\))$/;
+// DESIGN.md §5.2 — motion bans (UI never eases in, never animates `all`, never grows from nothing).
+const easeIn = /(?<![-\w])ease-in(?![-\w])/i;
+const scaleZero = /\bscale(?:X|Y|3d)?\(\s*0(?:\.0+)?\s*(?:[,)])/i;
+const MAX_GLASS_BLUR = 28;
+
+function motionErrors(prop, value, report) {
+  if (/^transition(?:-property)?$/.test(prop) && /(?:^|[\s,])all(?:$|[\s,])/i.test(value)) report('transition: all is banned — list the properties');
+  if (/^(?:transition|transition-timing-function|animation|animation-timing-function)$/.test(prop) && easeIn.test(value)) {
+    report('ease-in is banned for UI motion — use var(--ease-out)');
+  }
+  if (/^(?:transform|scale)$/.test(prop) && (scaleZero.test(value) || (prop === 'scale' && /^0(?:\.0+)?$/.test(value.trim())))) {
+    report('scale(0) is banned — enter from var(--pop-from-scale)');
+  }
+}
 
 function cssErrors(file, source) {
   const issues = [];
@@ -38,7 +54,11 @@ function cssErrors(file, source) {
     }
     if (colorFn.test(value)) report('use a color token');
     if (prop === 'font-weight' && /^(650|700|800)$/.test(value)) report('use a weight token');
-    if (/^(?:-webkit-)?backdrop-filter$/.test(prop) || /\blinear-gradient\s*\(/i.test(value)) report('legacy effect');
+    if (/^(?:-webkit-)?backdrop-filter$/.test(prop)) {
+      if (!glassMaterial.test(value.trim())) report('use a glass material token: var(--glass-blur-regular) or var(--glass-blur-clear)');
+    }
+    if (/\blinear-gradient\s*\(/i.test(value)) report('legacy effect — declare gradients as tokens in tokens.css');
+    motionErrors(prop, value, report);
     if (prop === 'z-index' && /^-?\d+$/.test(value)) report('use a layer token');
     if (prop === 'content' && /[가-힣ぁ-ヿ一-龥]/u.test(value)) report('translate text in the component');
   });
@@ -103,12 +123,43 @@ function styleErrors(file, source) {
   return issues;
 }
 
+/** tokens.css is the one place raw values live — but its glass materials are bounded and must degrade for a11y. */
+function tokenSheetErrors(file, source) {
+  const issues = [];
+  const tree = postcss.parse(source, { from: file });
+  const glassTokens = new Set();
+  tree.walkDecls(decl => {
+    const report = msg => issues.push(file + ':' + decl.source.start.line + ' ' + decl.prop + ': ' + msg);
+    if (/^--glass-blur-/.test(decl.prop)) glassTokens.add(decl.prop);
+    for (const [, radius] of decl.value.matchAll(/\bblur\(\s*([\d.]+)px\s*\)/gi)) {
+      if (Number(radius) > MAX_GLASS_BLUR) report('blur radius ' + radius + 'px exceeds the ' + MAX_GLASS_BLUR + 'px material cap');
+    }
+    if (/^(?:-webkit-)?backdrop-filter$/.test(decl.prop) && !glassMaterial.test(decl.value.trim())) {
+      report('backdrop-filter must reference var(--glass-blur-regular|clear)');
+    }
+    motionErrors(decl.prop, decl.value, report);
+  });
+  for (const name of ['--glass-blur-regular', '--glass-blur-clear']) {
+    if (!glassTokens.has(name)) issues.push(file + ':1 missing material token ' + name);
+  }
+  let reducedTransparency = false;
+  tree.walkAtRules('media', rule => {
+    if (!/prefers-reduced-transparency\s*:\s*reduce/i.test(rule.params)) return;
+    rule.walkDecls(/^--glass-blur-/, decl => { if (decl.value.trim() === 'none') reducedTransparency = true; });
+  });
+  if (!reducedTransparency) {
+    issues.push(file + ':1 needs @media (prefers-reduced-transparency: reduce) that sets --glass-blur-* to none');
+  }
+  return issues;
+}
+
 function checkFile(file, source) {
   const errors = [];
   for (const match of source.matchAll(banned)) {
     errors.push(file + ':' + source.slice(0, match.index).split('\n').length + ' legacy identifier ' + match[0]);
   }
   if (file.endsWith('.css') && path.basename(file) !== 'tokens.css') errors.push(...cssErrors(file, source));
+  if (path.basename(file) === 'tokens.css') errors.push(...tokenSheetErrors(file, source));
   if (file.endsWith('.tsx')) errors.push(...styleErrors(file, source));
   return errors;
 }
@@ -188,6 +239,23 @@ if (process.argv.includes('--self-test')) {
     assert.ok(checkFile('app.css', sample).length, 'accepted invalid input: ' + sample);
   }
   const fontTokens = ":root{--font:'Pretendard','Malgun Gothic','Segoe UI Variable Text',sans-serif;--font-num:'Pretendard',system-ui}";
+  // v5 material policy: semantic Liquid Glass tokens + specular highlight are legal in component CSS…
+  assert.deepEqual(checkFile('app.css', '.ribbon{background:var(--glass-regular-bg);-webkit-backdrop-filter:var(--glass-blur-regular);' +
+    'backdrop-filter:var(--glass-blur-regular);border-bottom:1px solid var(--glass-border);box-shadow:inset 0 1px 0 var(--glass-highlight),var(--glass-shadow)}' +
+    '.pill{backdrop-filter:var(--glass-blur-clear)}.reduce{backdrop-filter:none}.range{background:var(--range-fill)}' +
+    '.pop{transition:opacity var(--dur-pop) var(--ease-out),transform var(--dur-pop) var(--ease-in-out);transform:scale(var(--pop-from-scale))}'), []);
+  // …but hand-rolled blur, foreign tokens and banned motion are not.
+  for (const sample of ['.x{backdrop-filter:var(--my-blur)}', '.x{-webkit-backdrop-filter:blur(20px) saturate(180%)}',
+    '.x{transition:all 200ms}', '.x{transition:opacity 200ms ease-in}', '.x{animation:fade 1s ease-in forwards}',
+    '.x{transform:scale(0)}', '.x{transform:translateY(2px) scale(0, 0)}']) {
+    assert.ok(checkFile('app.css', sample).length, 'accepted invalid input: ' + sample);
+  }
+  const goodTokens = ':root{--glass-blur-regular:blur(24px) saturate(160%);--glass-blur-clear:blur(14px)}' +
+    '@media (prefers-reduced-transparency: reduce){:root{--glass-blur-regular:none;--glass-blur-clear:none}}';
+  assert.deepEqual(checkFile('src/styles/tokens.css', goodTokens), []);
+  assert.match(checkFile('src/styles/tokens.css', goodTokens.replace('blur(24px)', 'blur(40px)')).join(), /material cap/);
+  assert.match(checkFile('src/styles/tokens.css', goodTokens.replace(/@media[\s\S]*$/, '')).join(), /prefers-reduced-transparency/);
+  assert.match(checkFile('src/styles/tokens.css', ':root{--glass-blur-regular:blur(2px)}').join(), /--glass-blur-clear/);
   const yes = () => true, no = () => false;
   assert.deepEqual(fontErrors([{ file: 'src/styles/tokens.css', source: fontTokens + face }], yes), []);
   assert.deepEqual(fontErrors([{ file: 'src/styles/tokens.css', source: fontTokens }, { file: 'src/styles/fonts.css', source: face }], yes), []);

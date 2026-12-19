@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { EmptyState } from './components/EmptyState';
 import { IconDefs } from './components/Icons';
 import { MiniControlBar } from './components/mini/MiniControlBar';
@@ -6,20 +6,19 @@ import { MiniTitleBar } from './components/mini/MiniTitleBar';
 import { ModeSwitchConfirm } from './components/ModeSwitchConfirm';
 import { PrepOverlay } from './components/PrepOverlay';
 import { SessionRecapModal } from './components/SessionRecapModal';
-import { useMediaQuery, type CroquisApp } from './components/shared';
+import type { CroquisApp } from './components/shared';
 import { ShortcutsModal } from './components/ShortcutsModal';
-import { Sidebar } from './components/Sidebar';
+import { Spotlight } from './components/Spotlight';
 import { StageCanvas } from './components/StageCanvas';
 import { TitleBar } from './components/TitleBar';
 import { Toast } from './components/Toast';
+import { useTooltipWarmth } from './components/ui/useTooltipWarmth';
 import { Workspace } from './components/Workspace';
 import { useCroquisApp } from './hooks/useCroquisApp';
 import { I18nProvider, useT } from './i18n';
 
 /** Must match the scanner's supported set (D25: no image/* wildcard). */
 const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp,.gif,.bmp,.avif';
-/** Below this viewport width the sidebar becomes an overlay (spec §6.3). */
-const NARROW_QUERY = '(width < 55rem)';
 
 export function App() {
   const app = useCroquisApp();
@@ -32,9 +31,9 @@ export function App() {
 
 function Shell({ app }: { app: CroquisApp }) {
   const { t } = useT();
-  const narrow = useMediaQuery(NARROW_QUERY);
   const dirInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  useTooltipWarmth();
 
   // Browser-preview pickers: the controller decides when to open them.
   const { registerBrowserPickers } = app;
@@ -52,18 +51,6 @@ function Shell({ app }: { app: CroquisApp }) {
   useEffect(() => {
     document.documentElement.lang = app.lang;
   }, [app.lang]);
-
-  // Leaving the narrow range closes any open overlay sidebar (the docked preference is untouched).
-  const { narrowOverlayOpen, setNarrowOverlayOpen } = app;
-  useEffect(() => {
-    if (!narrow && narrowOverlayOpen) setNarrowOverlayOpen(false);
-  }, [narrow, narrowOverlayOpen, setNarrowOverlayOpen]);
-
-  const sidebarVisible = narrow ? app.narrowOverlayOpen : app.sidebarOpen;
-  const toggleSidebar = useCallback(() => {
-    if (narrow) app.setNarrowOverlayOpen(!app.narrowOverlayOpen);
-    else app.toggleSidebar();
-  }, [narrow, app]);
 
   const pickers = (
     <>
@@ -104,7 +91,7 @@ function Shell({ app }: { app: CroquisApp }) {
         {pickers}
         <MiniTitleBar app={app} />
         <main className="mini-canvas">
-          {/* v3 §9: the window ignores the mouse now — say how to get it back. */}
+          {/* The window ignores the mouse now — say how to get it back. */}
           {app.clickThrough && (
             <div className="mini-banner" role="status">
               {t('mini.clickThroughBanner')}
@@ -126,19 +113,14 @@ function Shell({ app }: { app: CroquisApp }) {
     );
   }
 
-  const docked = !narrow && app.sidebarOpen;
+  // v5: one floating 48px ribbon over a zero-chrome, full-window canvas.
   return (
-    <div className={`app${docked ? ' is-sidebar-docked' : ''}${narrow ? ' is-narrow' : ''}${app.hasItems ? ' has-stage' : ''}`}>
+    <div className={`app app-v5${app.hasItems ? ' has-stage' : ''}${app.zen ? ' is-zen' : ''}${app.zenHidden ? ' is-zen-hidden' : ''}`}>
       <IconDefs />
       {pickers}
-      <TitleBar app={app} sidebarVisible={sidebarVisible} overlayOpen={narrow && app.narrowOverlayOpen} onToggleSidebar={toggleSidebar} />
-      <Sidebar
-        app={app}
-        mode={narrow ? 'overlay' : 'docked'}
-        visible={sidebarVisible}
-        onDismiss={() => app.setNarrowOverlayOpen(false)}
-      />
       <Workspace app={app} />
+      <TitleBar app={app} />
+      <Spotlight app={app} />
       <ShortcutsModal app={app} />
     </div>
   );

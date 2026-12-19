@@ -8,6 +8,10 @@ dist-ssr/
 src-tauri/target/
 src-tauri/gen/
 
+# Modern custom setup (build output + staged NSIS payload binaries; never commit)
+/installer/target/
+/installer/payload/
+
 # Logs & temporary
 *.log
 .DS_Store

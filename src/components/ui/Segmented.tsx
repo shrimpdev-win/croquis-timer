@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -13,17 +13,26 @@ interface SegmentedProps<T extends string> {
   className?: string;
 }
 
-/** 32 segmented control, equal-width items, ←/→ keyboard support. */
+/**
+ * v5 sliding segmented control: equal-width items on a 14px track with a separate 10px thumb that
+ * travels with `translateX` (200ms ease-out) — physical continuity instead of a background swap.
+ * ←/→ walk the options (the controller skips the already-handled key).
+ */
 export function Segmented<T extends string>({ options, value, onChange, label, className }: SegmentedProps<T>) {
+  const idx = options.findIndex((o) => o.value === value);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const idx = options.findIndex((o) => o.value === value);
-    const next = options[(idx + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length];
+    const from = Math.max(0, idx);
+    const next = options[(from + (e.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length];
     onChange(next.value);
+    const group = e.currentTarget;
+    requestAnimationFrame(() => group.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus());
   };
+  const style = { '--seg-count': String(options.length), '--seg-index': String(Math.max(0, idx)) } as CSSProperties;
   return (
-    <div className={`seg${className ? ` ${className}` : ''}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown}>
+    <div className={`seg${className ? ` ${className}` : ''}`} role="radiogroup" aria-label={label} onKeyDown={onKeyDown} style={style}>
+      {idx >= 0 && <span className="seg-thumb" aria-hidden="true" />}
       {options.map((o) => {
         const on = o.value === value;
         return (
@@ -32,7 +41,7 @@ export function Segmented<T extends string>({ options, value, onChange, label, c
             type="button"
             role="radio"
             aria-checked={on}
-            tabIndex={on ? 0 : -1}
+            tabIndex={on || (idx < 0 && o === options[0]) ? 0 : -1}
             className="seg-item"
             title={o.label}
             onClick={() => onChange(o.value)}

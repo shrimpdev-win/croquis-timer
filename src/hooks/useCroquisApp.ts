@@ -13,6 +13,9 @@ import type { ClassRoutine, ClassStep, EmptyVariant, FolderSource, GlobalShortcu
   ZenTimerMode } from '../types/croquis';
 import { DEFAULT_GLOBAL_SHORTCUTS, EXPRESSKEY_GLOBAL_SHORTCUTS, GLOBAL_SHORTCUT_ACTIONS } from '../types/croquis';
 
+/** v5 ribbon popovers are mutually exclusive: one patch closes all of them. */
+const RIBBON_CLOSED = { timerPopoverOpen: false, langMenuOpen: false, libraryPopoverOpen: false, viewPopoverOpen: false };
+
 export interface CroquisAppController {
   panX: number;
   panY: number;
@@ -154,6 +157,23 @@ export interface CroquisAppController {
   setLangMenuOpen: (open: boolean) => void;
   narrowOverlayOpen: boolean;
   setNarrowOverlayOpen: (open: boolean) => void;
+
+  // ---------------- v5 ribbon (Spotlight Command Bar & Precision Top Ribbon) ----------------
+  /** Folder chip popover (library, recent folders, order). */
+  libraryPopoverOpen: boolean;
+  setLibraryPopoverOpen: (open: boolean) => void;
+  /** View tools popover (flip, value, grid, zoom, opacity, zen). */
+  viewPopoverOpen: boolean;
+  setViewPopoverOpen: (open: boolean) => void;
+  /** Ctrl+K / ⌘K command bar — opens and closes in 0ms. */
+  spotlightOpen: boolean;
+  setSpotlightOpen: (open: boolean) => void;
+  /** Closes every ribbon popover and the command bar. */
+  closeRibbonPopovers: () => void;
+  /** Cards finished so far in this session (drives the Spotlight "recap" command). */
+  sessionDrawnCount: number;
+  /** Opens the session recap for what has been drawn so far (Spotlight / library popover). */
+  showRecap: () => void;
 
   // ---------------- v4 (CONTRACT_V4 §4) ----------------
   // 1) Session recap · unseen first · permanent exclude · local stats
@@ -345,6 +365,7 @@ export function useCroquisApp(): CroquisAppController {
     zen: false, zenHidden: false, gray: false, flip: false, compare: false, ...originalView,
     clickThrough: false, globalShortcuts: false, globalShortcutFailed: [] as string[], classEditorFocusTick: 0,
     timerPopoverOpen: false, langMenuOpen: false, narrowOverlayOpen: false,
+    libraryPopoverOpen: false, viewPopoverOpen: false, spotlightOpen: false,
     flipV: false, rotation: 0 as RotationDeg, shortcutsModalOpen: false,
     globalShortcutFailures: [] as GlobalShortcutFailure[],
     pendingModeSwitch: null as { targetSec: number } | null,
@@ -673,11 +694,14 @@ export function useCroquisApp(): CroquisAppController {
     clearTimeout(bannerTimer.current);
     bannerTimer.current = setTimeout(() => { if (mountedRef.current) change({ stageBanner: null }); }, Math.max(STAGE_BANNER_MS, holdMs));
   }
+  /** v5: no sidebar any more — "collapse on play" folds every ribbon popover away so the photo is unobstructed. */
   function maybeCollapseSidebar() {
     const p = preferences.current;
     if (!p.autoCollapseOnPlay || ui.current.mini) return;
-    if (window.innerWidth >= 880) { if (p.sidebarOpen) setPreferences({ sidebarOpen: false }); }
-    else if (ui.current.narrowOverlayOpen) change({ narrowOverlayOpen: false });
+    const u = ui.current;
+    if (u.timerPopoverOpen || u.langMenuOpen || u.libraryPopoverOpen || u.viewPopoverOpen || u.narrowOverlayOpen) {
+      change({ ...RIBBON_CLOSED, narrowOverlayOpen: false });
+    }
   }
   /** Starts the clock; a fresh card gets the optional 3-2-1 countdown. */
   function beginPlayback(fresh: boolean) {
@@ -1067,7 +1091,7 @@ export function useCroquisApp(): CroquisAppController {
     }
     if (!setPreferences({ excludedPaths })) return;
     setBookmarkedOnly(s.bookmarkedOnly); // the next photo slides into this position
-    notify('toast.excluded');
+    notify('toast.excludedLibrary');
   }
   function restorePaths(keep: (path: string) => boolean) {
     const p = preferences.current;
@@ -1097,6 +1121,11 @@ export function useCroquisApp(): CroquisAppController {
   }
 
   function dismissRecap() { change({ recap: null }); }
+  function showRecap() {
+    if (ui.current.mini || !drawn.current.entries.length) return;
+    if (live.current.running) patch({ running: false, countdownLeft: null });
+    change({ ...RIBBON_CLOSED, spotlightOpen: false, recap: buildRecap() });
+  }
   function restartFromRecap() {
     change({ recap: null });
     if (!currentPositions().length) return;
@@ -1163,17 +1192,20 @@ export function useCroquisApp(): CroquisAppController {
     catch { notify('toast.error.reveal', undefined, 'error'); }
   }
 
+  /** v5: the class editor lives inline in the ribbon's master (timer · class) popover. */
   function openSidebarToClassEditor() {
-    if (!hydrated.current) return;
+    if (!hydrated.current || ui.current.mini) return;
     setTimerMode('class');
-    if (window.innerWidth < 880) change({ narrowOverlayOpen: true });
-    else setPreferences({ sidebarOpen: true });
-    change({ timerPopoverOpen: false, classEditorFocusTick: ui.current.classEditorFocusTick + 1 });
+    change({ ...RIBBON_CLOSED, spotlightOpen: false, timerPopoverOpen: true, classEditorFocusTick: ui.current.classEditorFocusTick + 1 });
   }
+  /** v5 `B`: toggles the master timer · class popover (the sidebar it used to toggle is gone). */
   function toggleSidebar() {
     if (ui.current.mini) return;
-    if (window.innerWidth < 880) change({ narrowOverlayOpen: !ui.current.narrowOverlayOpen });
-    else setPreferences({ sidebarOpen: !preferences.current.sidebarOpen });
+    change({ ...RIBBON_CLOSED, spotlightOpen: false, timerPopoverOpen: !ui.current.timerPopoverOpen });
+  }
+  /** Opening one ribbon surface closes the others; closing touches only itself. */
+  function setRibbonPopover(key: keyof typeof RIBBON_CLOSED, open: boolean) {
+    change(open ? { ...RIBBON_CLOSED, spotlightOpen: false, [key]: true } : { [key]: false });
   }
 
   function windowError() { notify('toast.error.window', undefined, 'error'); }
@@ -1381,15 +1413,25 @@ export function useCroquisApp(): CroquisAppController {
     if (e.defaultPrevented || e.isComposing) return;
     const u = ui.current;
     if (e.code === 'Escape') {
-      if (u.shortcutsModalOpen) change({ shortcutsModalOpen: false });
+      if (u.spotlightOpen) change({ spotlightOpen: false });
+      else if (u.shortcutsModalOpen) change({ shortcutsModalOpen: false });
       else if (u.pendingModeSwitch) change({ pendingModeSwitch: null });
-      else if (u.langMenuOpen || u.timerPopoverOpen) change({ langMenuOpen: false, timerPopoverOpen: false });
+      else if (u.langMenuOpen || u.timerPopoverOpen || u.libraryPopoverOpen || u.viewPopoverOpen) change(RIBBON_CLOSED);
       else if (u.recap) change({ recap: null });
       else if (u.narrowOverlayOpen) change({ narrowOverlayOpen: false });
+      else if (u.zen && !u.mini) toggleZen(); // v5: Esc leaves Zen immersion
       else return;
       e.preventDefault();
       return;
     }
+    // v5 Spotlight: Ctrl+K / ⌘K toggles the command bar in 0ms from anywhere (IME-safe: physical e.code).
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') {
+      if (u.mini || u.shortcutsModalOpen || u.pendingModeSwitch || u.recap) return;
+      e.preventDefault();
+      if (!e.repeat) change({ ...RIBBON_CLOSED, spotlightOpen: !u.spotlightOpen });
+      return;
+    }
+    if (u.spotlightOpen) return;
     const question = (e.code === 'Slash' && e.shiftKey) || e.key === '?';
     if (question && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const target = e.target instanceof HTMLElement ? e.target : null;
@@ -1397,7 +1439,7 @@ export function useCroquisApp(): CroquisAppController {
         (target.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'button'].includes((target as HTMLInputElement).type)));
       if (!typing && !e.repeat) {
         e.preventDefault();
-        change({ shortcutsModalOpen: !u.shortcutsModalOpen, timerPopoverOpen: false, langMenuOpen: false });
+        change({ ...RIBBON_CLOSED, shortcutsModalOpen: !u.shortcutsModalOpen });
       }
       return;
     }
@@ -1413,7 +1455,7 @@ export function useCroquisApp(): CroquisAppController {
     else action = ({
       Space: togglePlay, ArrowLeft: () => stepCard(-1), ArrowRight: () => stepCard(1), KeyR: restartCard,
       ArrowUp: () => extendTimer(15), ArrowDown: () => extendTimer(-15),
-      KeyG: toggleGray, KeyV: toggleCompare, KeyF: () => change({ flip: !u.flip }), KeyO: cycleGrid,
+      KeyG: toggleGray, KeyV: toggleCompare, KeyF: () => change({ flip: !u.flip }), KeyH: () => change({ flip: !u.flip }), KeyO: cycleGrid,
       KeyM: () => void toggleMini(), KeyZ: toggleZen, KeyB: toggleSidebar,
       KeyS: toggleCurrentBookmark, Digit0: resetView, Numpad0: resetView,
       KeyX: excludeCurrentItem, Delete: excludeCurrentItem,
@@ -1531,7 +1573,8 @@ export function useCroquisApp(): CroquisAppController {
   }, [session.running]);
 
   useEffect(() => {
-    if (!view.zen || view.mini || !session.items.length || view.timerPopoverOpen || view.langMenuOpen || view.narrowOverlayOpen) {
+    if (!view.zen || view.mini || !session.items.length || view.timerPopoverOpen || view.langMenuOpen || view.narrowOverlayOpen ||
+      view.libraryPopoverOpen || view.viewPopoverOpen || view.spotlightOpen) {
       if (ui.current.zenHidden) change({ zenHidden: false });
       return;
     }
@@ -1551,7 +1594,8 @@ export function useCroquisApp(): CroquisAppController {
       window.removeEventListener('pointerdown', wake);
       window.removeEventListener('keydown', wake);
     };
-  }, [view.zen, view.mini, session.items.length, view.timerPopoverOpen, view.langMenuOpen, view.narrowOverlayOpen, change, ui]);
+  }, [view.zen, view.mini, session.items.length, view.timerPopoverOpen, view.langMenuOpen, view.narrowOverlayOpen,
+    view.libraryPopoverOpen, view.viewPopoverOpen, view.spotlightOpen, change, ui]);
 
   useEffect(() => { audio.setVolume(prefs.soundVolume); }, [audio, prefs.soundVolume]);
   useEffect(() => () => clearTimeout(bannerTimer.current), []);
@@ -1719,9 +1763,14 @@ export function useCroquisApp(): CroquisAppController {
     setZoom, setPan, resetView, wheelZoomAt, wheelZoom: wheelZoomAt, markCurrentBroken,
     toast: notice && { id: notice.id, text: text(notice.key, notice.vars), tone: notice.tone },
     persistenceWarning: warning && text(warning),
-    setTimerPopoverOpen: timerPopoverOpen => change({ timerPopoverOpen }),
-    setLangMenuOpen: langMenuOpen => change({ langMenuOpen }),
+    setTimerPopoverOpen: open => setRibbonPopover('timerPopoverOpen', open),
+    setLangMenuOpen: open => setRibbonPopover('langMenuOpen', open),
     setNarrowOverlayOpen: narrowOverlayOpen => change({ narrowOverlayOpen }),
+    setLibraryPopoverOpen: open => setRibbonPopover('libraryPopoverOpen', open),
+    setViewPopoverOpen: open => setRibbonPopover('viewPopoverOpen', open),
+    setSpotlightOpen: spotlightOpen => change(spotlightOpen ? { ...RIBBON_CLOSED, spotlightOpen } : { spotlightOpen }),
+    closeRibbonPopovers: () => change({ ...RIBBON_CLOSED, spotlightOpen: false }),
+    sessionDrawnCount: drawn.current.entries.length, showRecap,
 
     // ---- v4 ----
     setPrioritizeUnseen, seenInCurrentFolder, clearSeenHistory,
@@ -1745,7 +1794,7 @@ export function useCroquisApp(): CroquisAppController {
     setAutoCollapseOnPlay: autoCollapseOnPlay => setPreferences({ autoCollapseOnPlay }),
     setDoubleClickPlay: doubleClickPlay => setPreferences({ doubleClickPlay }),
     setGlobalShortcutBinding, applyGlobalShortcutPreset,
-    setShortcutsModalOpen: shortcutsModalOpen => change({ shortcutsModalOpen, ...(shortcutsModalOpen ? { timerPopoverOpen: false, langMenuOpen: false } : {}) }),
+    setShortcutsModalOpen: shortcutsModalOpen => change({ shortcutsModalOpen, ...(shortcutsModalOpen ? { ...RIBBON_CLOSED, spotlightOpen: false } : {}) }),
     isClassActive, confirmModeSwitch, cancelModeSwitch: () => change({ pendingModeSwitch: null }), cycleMiniPreset,
   };
 }

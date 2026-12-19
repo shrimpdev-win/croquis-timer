@@ -9,6 +9,9 @@ import type { ClassRoutine, ClassStep, GridId, ImageItem, ValueMode } from '../t
 /** The controller contract (CONTRACT_FREEZE §5) as seen by components. */
 export type CroquisApp = ReturnType<typeof useCroquisApp>;
 
+/** Platform modifier for keycaps (the app ships for Windows; ⌘ only in a macOS browser preview). */
+export const MOD_KEY = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘' : 'Ctrl';
+
 export type TFn = (key: MessageKey, vars?: Record<string, string | number>) => string;
 
 export const PRESET_SECONDS = [30, 60, 120, 300] as const;

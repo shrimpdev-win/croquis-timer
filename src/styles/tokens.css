@@ -1,10 +1,12 @@
 /* =====================================================================
-   Croquis Timer — design tokens (single source, DESIGN_SPEC_OPUS §2)
-   Every pixel value in the UI is declared here. Component CSS may only
-   reference these variables (plus 1px hairlines / 2px focus & progress).
+   Croquis Timer — design tokens (single source, DESIGN.md v2.0 · Variant 5)
+   Every pixel, colour, shadow and material value in the UI is declared here.
+   Component CSS may only reference these variables (plus 1px hairlines /
+   2px focus & progress). Liquid Glass is a Layer-2 material: component CSS
+   may use `backdrop-filter: var(--glass-blur-*)` and nothing else.
    ===================================================================== */
 
-/* v4 A1: Pretendard Variable bundled locally (offline app — never a CDN). */
+/* Pretendard Variable bundled locally (offline app — never a CDN). */
 @font-face {
   font-family: 'Pretendard';
   src: url('../assets/fonts/PretendardVariable.woff2') format('woff2-variations'),
@@ -15,139 +17,306 @@
 }
 
 :root {
-  /* Spacing — 4px grid, 6 steps */
+  /* Spacing — 4px grid */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
   --sp-4: 16px;
   --sp-5: 20px;
   --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-half: 2px;
+  --sp-1h: 6px;
+  --sp-2h: 10px;
 
-  /* Component heights — 4 tiers */
+  /* Hit targets & component heights */
+  --h-2xs: 22px;
   --h-xs: 28px;
   --h-sm: 32px;
   --h-md: 36px;
-  --h-lg: 40px;
+  --h-lg: 42px;
 
-  /* Radius — 4 tiers (+0) */
+  /* Concentric radii (R_outer = R_inner + padding) */
   --r-0: 0;
-  --r-control: 6px;
-  --r-card: 8px;
-  --r-overlay: 12px;
+  --r-2xs: 4px;
+  --r-xs: 6px;
+  --r-ctl: 8px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 26px;
   --r-pill: 9999px;
+  /* legacy names (v4 components) */
+  --r-control: var(--r-ctl);
+  --r-card: var(--r-md);
+  --r-overlay: var(--r-lg);
 
-  /* Typography — 5 tiers, 3 weights */
-  --fs-micro: 11px;
-  --fs-label: 12px;
+  /* Type scale (13px desktop baseline, 11px floor) with size-inverse tracking */
+  --fs-caption2: 11px;
+  --fs-caption1: 12px;
   --fs-body: 13px;
-  --fs-title: 15px;
-  --fs-timer: 24px;
-  --fs-timer-sm: 20px;
-  --lh-micro: 16px;
-  --lh-label: 16px;
-  --lh-body: 20px;
-  --lh-title: 20px;
-  --lh-timer: 28px;
-  --lh-timer-sm: 24px;
-  --ls-body: -0.005em;
-  --ls-title: -0.01em;
-  --ls-caption: 0.04em;
+  --fs-subhead: 14px;
+  --fs-headline: 15px;
+  --fs-title3: 18px;
+  --fs-title2: 22px;
+  --fs-timer: 26px;
+  --fs-ribbon-timer: 17px;
+  --fs-spotlight: 16px;
+  --fs-hero: 48px;
+  --fs-countdown: 88px;
+  --lh-caption2: 15px;
+  --lh-caption1: 16px;
+  --lh-body: 19px;
+  --lh-subhead: 20px;
+  --lh-headline: 21px;
+  --lh-title3: 24px;
+  --lh-title2: 28px;
+  --lh-timer: 30px;
+  --lh-spotlight: 22px;
+  --lh-hero: 52px;
+  --lh-countdown: 96px;
+  --ls-caption2: 0.02em;
+  --ls-caption1: 0.01em;
+  --ls-body: 0em;
+  --ls-headline: -0.01em;
+  --ls-title3: -0.015em;
+  --ls-title2: -0.02em;
+  --ls-timer: -0.025em;
+  --ls-hero: -0.03em;
+  --ls-countdown: -0.035em;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
-  --fw-bold: 700; /* timers only (v3 §4/§9) */
-
-  /* Icons */
-  --ico-10: 10px;
-  --ico-14: 14px;
-  --ico-16: 16px;
-  --ico-20: 20px;
-
-  /* Motion */
-  --dur-fast: 120ms;
-  --dur-base: 200ms;
-  --ease: cubic-bezier(0.2, 0, 0, 1);
-
-  /* Layers — 5 tiers */
-  --z-base: 0;
-  --z-canvas-ui: 10;
-  --z-sidebar-overlay: 20;
-  --z-popover: 30;
-  --z-modal: 35; /* recap / shortcuts / confirm — above popovers, below toasts */
-  --z-toast: 40;
-
-  /* Shell dimensions (declared once; never re-typed in component CSS) */
-  --titlebar-h: var(--h-lg);
-  --sidebar-w: 272px;
-  --controlbar-h: 48px;
-  --footer-h: var(--controlbar-h);
-  --winbtn-w: 46px;
-  --mini-titlebar-h: var(--h-sm);
-  --mini-controlbar-h: var(--h-lg);
-
-  /* Fixed component widths */
-  --lang-w: 44px;
-  --timer-w: 80px;
-  --tb-folder-max: 240px;
-  --tb-folder-max-narrow: 160px;
-  --stepper-w: 400px;
-  --stepper-bar-w: 96px;
-  --empty-w: 440px;
-  --pop-w: 288px;
-  --pop-max-h: 480px;
-  --menu-w: 200px;
-  --toast-max: 480px;
-  --tool-label-max: 80px;
-  --custom-field-w: 56px;
-  --step-time-w: 60px;
-  --step-count-w: 28px; /* C5: 4px back to names — ja "ウォームアップ" fits one line */
-  --mini-range-w: 56px;
-  --progress-h: 3px; /* control-bar card progress (v3 §4) */
-  --ico-btn-sm: 28px; /* mini titlebar buttons — B4: 24 was too small for a pen; 28 still fits the 32 bar */
-  --scrollbar: 8px;
-  --tb-right-w: 248px; /* titlebar right cluster (⚙ + 2 utilities + caption buttons) */
-  --fs-countdown: 96px; /* 3·2·1 / prep seconds */
-  --lh-countdown: 104px;
+  --fw-bold: 700; /* timers + countdown digits only */
+  /* legacy names */
+  --fs-micro: var(--fs-caption2);
+  --fs-label: var(--fs-caption1);
+  --fs-title: var(--fs-headline);
+  --lh-micro: var(--lh-caption2);
+  --lh-label: var(--lh-caption1);
+  --lh-title: var(--lh-headline);
+  --ls-title: var(--ls-headline);
+  --ls-caption: var(--ls-caption2);
   --fs-countdown-sm: 64px;
   --lh-countdown-sm: 72px;
-  --fs-zen-clock: 18px;
+  --fs-zen-clock: 16px;
   --fs-mini-time: 18px;
   --lh-mini-time: 24px;
-  --tip-delay: 500ms;
+
+  /* Icons — one 1.5 stroke family */
+  --ico-10: 10px;
+  --ico-12: 12px;
+  --ico-14: 14px;
+  --ico-16: 16px;
+  --ico-18: 18px;
+  --ico-20: 20px;
+  --ico-stroke: 1.5;
+
+  /* Motion (Emil Kowalski + WWDC fluid interfaces) — no ease-in, no transition: all */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.22, 1.12, 0.36, 1);
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-pop: 180ms;
+  --dur-seg: 200ms;
+  --dur-sheet: 340ms;
+  --dur-toast: 380ms;
+  --dur-progress: 240ms;
+  --ease: var(--ease-out);
+  --press-scale: 0.97;
+  --pop-from-scale: 0.95;
+  --pop-from-y: -4px;
+  --rise-from-y: 6px;
+  --tip-delay-cold: 400ms;
+  --tip-delay: var(--tip-delay-cold);
+
+  /* Layers */
+  --z-under: -1;
+  --z-base: 0;
+  --z-canvas: 0;
+  --z-overlay: 10;
+  --z-chrome: 20;
+  --z-sheet: 30;
+  --z-popover: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  /* legacy names */
+  --z-canvas-ui: var(--z-overlay);
+  --z-sidebar-overlay: var(--z-sheet);
+
+  /* Shell dimensions (declared once; never re-typed in component CSS) */
+  --ribbon-h: 48px;
+  --titlebar-h: var(--ribbon-h);
+  --winbtn-w: 46px;
+  --app-mark: 24px;
+  --folder-chip-max: 230px;
+  --mode-chip-max: 210px;
+  --timer-digits-w: 52px;
+  --play-w: 32px;
+  --mini-titlebar-h: var(--h-sm);
+  --mini-controlbar-h: 40px;
+  --progress-h: 2px;
+  --zen-progress-h: 3px;
+
+  /* Popover / sheet widths */
+  --pop-library-w: 340px;
+  --pop-master-w: 400px;
+  --pop-view-w: 356px;
+  --pop-settings-w: 348px;
+  --pop-max-h: calc(100vh - var(--ribbon-h) - var(--sp-6));
+  --spotlight-w: 588px;
+  --spotlight-max-h: 514px;
+  --spotlight-top: 112px;
+  --spot-ico: 26px;
+  --spot-row-h: 40px;
+  --menu-w: 200px;
+  --empty-w: 460px;
+  --empty-ico: 52px;
+  --toast-max: 480px;
   --modal-w: 480px;
   --sheet-w: 720px;
   --confirm-w: 360px;
   --modal-max-h: 760px;
   --thumb-recap: 56px;
   --streak-dot: 10px;
-  --bind-w: 136px; /* global-shortcut key cell */
-  --prep-blur: 16px;
+  --bind-w: 136px;
   --sheet-key-w: 112px;
+  --prep-blur: 16px;
+  --ring-size: 168px;
+  --stage-dot: 8px;
+  --status-dot: 7px;
+  --badge-min: 16px;
+  --switch-w: 40px;
+  --switch-h: 22px;
+  --switch-knob: 18px;
+  --switch-travel: 18px;
+  --slider-h: 5px;
+  --slider-knob: 16px;
+  --stepper-btn-w: 26px;
+  --stepper-val-w: 34px;
+  --step-time-w: 92px;
+  --count-w: 40px;
+  --seg-h: 28px;
+  --tag-h: var(--sp-6);
+  --scrollbar: 8px;
+  --meta-file-max: 280px;
 
-  /* One family for text AND numbers (v4 A1). Pretendard covers Latin + Hangul; kana/hanzi fall through. */
-  --font: 'Pretendard', 'Segoe UI Variable Text', 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
+  /* One family for text AND numbers. Pretendard covers Latin + Hangul; kana/hanzi fall through. */
+  --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI', 'Malgun Gothic', system-ui, sans-serif;
   --font-num: var(--font);
-  --tag-h: var(--sp-6); /* photo badges (original / value) share one height */
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   /* Photo overlays are theme-independent */
   --ov-line: rgba(255, 255, 255, 0.72);
   --ov-line-dim: rgba(255, 255, 255, 0.4);
   --ov-em: #e8b04a;
-  --ov-tag-bg: rgba(14, 15, 18, 0.88);
-  --grid-accent: #e07a55;
+  --ov-tag-bg: rgba(14, 15, 18, 0.82);
+  --grid-accent: #e87d57;
   --switch-thumb: #ffffff;
-  --shadow-thumb: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --stage-wash: rgba(14, 15, 18, 0.55); /* prep / countdown veil over the photo */
+  --stage-wash: rgba(11, 12, 14, 0.58);
   --ov-line-dark: rgba(14, 15, 18, 0.78);
   --ov-line-dark-dim: rgba(14, 15, 18, 0.45);
-  --ov-line-auto: #ffffff; /* drawn with mix-blend-mode: difference */
+  --ov-line-auto: #ffffff;
   --ov-tag-fg: #ffffff;
-  --scrim: rgba(0, 0, 0, 0.4);
 
-  /* Windows caption close */
+  /* Fixed shadows */
+  --shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --shadow-slider-knob: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(0, 0, 0, 0.22);
+  --shadow-play: 0 1px 2px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --shadow-brand: 0 8px 20px rgba(0, 0, 0, 0.32), 0 1px 3px rgba(0, 0, 0, 0.22);
+
+  /* Brand mark (v2 artist nib × terracotta chronometer — constant across themes like a native app icon) */
+  --logo-bg: #14161b;
+  --logo-rim: rgba(255, 255, 255, 0.16);
+  --logo-track: rgba(255, 255, 255, 0.16);
+  --logo-arc: #e87d57;
+  --logo-nib: #f6efe7;
+  --logo-collar: #9d9891;
+  --logo-slit: #47413c;
+
+  /* Windows 11 caption close (never macOS traffic lights) */
   --win-close: #e81123;
   --win-close-pressed: #f1707a;
   --win-close-fg: #ffffff;
+
+  /* ---- Dark theme: Obsidian Studio (default) ---- */
+  color-scheme: dark;
+  --bg-canvas: #0b0c0e;
+  --bg-grouped: #121418;
+  --bg-surface: #181a20;
+  --bg-elevated: #20232b;
+  --bg-mat: #101216;
+
+  /* Translucent functional glass (Layer 2 only) — blur radius ≤ 28px, guarded by lint */
+  --glass-regular-bg: rgba(24, 26, 32, 0.76);
+  --glass-clear-bg: rgba(20, 22, 27, 0.58);
+  --glass-blur-regular: blur(24px) saturate(160%);
+  --glass-blur-clear: blur(14px) saturate(150%);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 1px 2px rgba(0, 0, 0, 0.36);
+  --modal-shadow: 0 28px 72px rgba(0, 0, 0, 0.64), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --tip-shadow: 0 6px 18px rgba(0, 0, 0, 0.42), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --scrim: rgba(0, 0, 0, 0.48);
+  --scrim-soft: rgba(0, 0, 0, 0.32);
+
+  /* Text hierarchy (every pair ≥ 4.5:1) */
+  --label-1: #f5f5f7;
+  --label-2: rgba(235, 235, 245, 0.72);
+  --label-3: rgba(235, 235, 245, 0.6);
+  --separator: rgba(255, 255, 255, 0.08);
+  --separator-strong: rgba(255, 255, 255, 0.14);
+
+  /* Interactive fills */
+  --fill-1: rgba(255, 255, 255, 0.05);
+  --fill-hover: rgba(255, 255, 255, 0.09);
+  --fill-active: rgba(255, 255, 255, 0.14);
+  --seg-track: rgba(255, 255, 255, 0.07);
+  --seg-thumb: rgba(255, 255, 255, 0.16);
+  --seg-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --switch-off: rgba(255, 255, 255, 0.2);
+  --scroll-thumb: rgba(255, 255, 255, 0.22);
+
+  /* Accent & semantics (Croquis sanguine terracotta) */
+  --accent: #e87d57;
+  --accent-hover: #f08e6b;
+  --accent-text: #f29370;
+  --on-accent: #140d0a;
+  --accent-soft: rgba(232, 125, 87, 0.16);
+  --accent-ring: rgba(232, 125, 87, 0.45);
+  --danger: #ff6961;
+  --danger-soft: rgba(255, 105, 97, 0.16);
+  --success: #32d74b;
+  --warning: #ffd60a;
+  --star: #ffd60a;
+  --focus-ring: rgba(232, 125, 87, 0.7);
+
+  /* 4-stage class palette (always paired with a dot / label) */
+  --stage-0: #e87d57;
+  --stage-1: #e6b34d;
+  --stage-2: #58b8a8;
+  --stage-3: #9296f0;
+
+  /* legacy aliases so v4 component rules keep resolving */
+  --bg-chrome: var(--bg-grouped);
+  --bg-overlay: var(--bg-elevated);
+  --text-1: var(--label-1);
+  --text-2: var(--label-2);
+  --text-3: var(--label-3);
+  --line: var(--separator);
+  --line-strong: var(--separator-strong);
+  --fill-control: var(--fill-1);
+  --fill-selected: var(--seg-thumb);
+  --track: var(--switch-off);
+  --accent-line: var(--accent-ring);
+  --focus: var(--accent);
+  --shadow-overlay: var(--glass-shadow);
+  --shadow-modal: var(--modal-shadow);
+  --shadow-selected: var(--seg-thumb-shadow);
+  --shadow-thumb: var(--shadow-knob);
 }
 
 :root:lang(ja) {
@@ -157,90 +326,106 @@
   --font: 'Pretendard', 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
 }
 
-/* ---------- Dark (default) ---------- */
-:root,
-[data-theme='dark'] {
-  --bg-canvas: #0e0f12;
-  --bg-chrome: #14161a;
-  --bg-surface: #1b1e24;
-  --bg-overlay: #1f2228;
-  --fill-control: rgba(255, 255, 255, 0.04);
-  --fill-hover: rgba(255, 255, 255, 0.07);
-  --fill-active: rgba(255, 255, 255, 0.1);
-  --line: rgba(255, 255, 255, 0.07);
-  --line-strong: rgba(255, 255, 255, 0.12);
-  --text-1: #e6e8eb;
-  --text-2: #a0a5ad;
-  --text-3: #868c95; /* ≥4.7:1 on chrome/surface/overlay/canvas */
-  --accent: #e07a55;
-  --accent-hover: #e88a67;
-  --on-accent: #16110e;
-  --accent-soft: rgba(224, 122, 85, 0.14);
-  --accent-line: rgba(224, 122, 85, 0.5);
-  --danger-soft: rgba(240, 100, 90, 0.16);
-  --track: rgba(255, 255, 255, 0.16);
-  --scroll-thumb: rgba(255, 255, 255, 0.22);
-  --danger: #f0645a;
-  --success: #4cc38a;
-  --focus: #e07a55;
-  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.48);
-  /* ux-loop: the old selected face (#1f2228) was 1.04:1 against a resting chip and darker than hover. */
-  --fill-selected: #2e323b;
-  --ring-selected: rgba(255, 255, 255, 0.28);
-  --shadow-selected: 0 0 0 1px var(--ring-selected), 0 1px 2px rgba(0, 0, 0, 0.32);
-  --shadow-footer: 0 -8px 12px -8px rgba(0, 0, 0, 0.45);
-  --shadow-btn: none;
-  --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.56);
-  --stage-0: #e07a55;
-  --stage-1: #d9a441;
-  --stage-2: #5fa8a0;
-  --stage-3: #8c8fe0;
-  color-scheme: dark;
-}
-
-/* ---------- Light ---------- */
+/* ---- Light theme: Warm Alabaster Gallery ---- */
 [data-theme='light'] {
-  --bg-canvas: #f5f6f8;
-  --bg-chrome: #ffffff;
-  --bg-surface: #ebeef2;
-  --bg-overlay: #ffffff;
-  --fill-control: rgba(15, 23, 42, 0.04);
-  --fill-hover: rgba(15, 23, 42, 0.06);
-  --fill-active: rgba(15, 23, 42, 0.09);
-  --line: rgba(15, 23, 42, 0.08);
-  --line-strong: rgba(15, 23, 42, 0.14);
-  --text-1: #111418;
-  --text-2: #4b5260;
-  --text-3: #525866; /* ≥6.1:1 on surface #ebeef2, 7.1:1 on #fff */
-  --accent: #b84e2a;
-  --accent-hover: #a5441f;
-  --on-accent: #ffffff;
-  --accent-soft: rgba(184, 78, 42, 0.12);
-  --accent-line: rgba(184, 78, 42, 0.55);
-  --danger-soft: rgba(200, 50, 43, 0.1);
-  --track: rgba(15, 23, 42, 0.18);
-  --scroll-thumb: rgba(15, 23, 42, 0.26);
-  --grid-accent: #b84e2a;
-  --danger: #c8322b;
-  --success: #1e8e5a;
-  --focus: #b84e2a;
-  --shadow-overlay: 0 8px 24px rgba(15, 23, 42, 0.12);
-  --fill-selected: #ffffff;
-  --ring-selected: rgba(15, 23, 42, 0.34);
-  --shadow-selected: 0 0 0 1px var(--ring-selected), 0 1px 2px rgba(15, 23, 42, 0.14);
-  --shadow-footer: 0 -8px 12px -8px rgba(15, 23, 42, 0.18);
-  --shadow-btn: 0 1px 0 rgba(15, 23, 42, 0.05);
-  --shadow-modal: 0 24px 64px rgba(15, 23, 42, 0.2);
-  --stage-0: #b84e2a;
-  --stage-1: #a87a12;
-  --stage-2: #2f7f77;
-  --stage-3: #5a5dc4;
   color-scheme: light;
+  --bg-canvas: #f5f5f7;
+  --bg-grouped: #edeef1;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-mat: #e9eaee;
+
+  --glass-regular-bg: rgba(255, 255, 255, 0.8);
+  --glass-clear-bg: rgba(255, 255, 255, 0.64);
+  --glass-border: rgba(29, 29, 31, 0.1);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.06);
+  --modal-shadow: 0 24px 64px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+  --tip-shadow: 0 6px 18px rgba(15, 23, 42, 0.14), 0 1px 2px rgba(15, 23, 42, 0.08);
+  --scrim: rgba(15, 23, 42, 0.3);
+  --scrim-soft: rgba(15, 23, 42, 0.18);
+
+  --label-1: #1d1d1f;
+  --label-2: rgba(29, 29, 31, 0.74);
+  --label-3: rgba(29, 29, 31, 0.64);
+  --separator: rgba(29, 29, 31, 0.08);
+  --separator-strong: rgba(29, 29, 31, 0.15);
+
+  --fill-1: rgba(29, 29, 31, 0.045);
+  --fill-hover: rgba(29, 29, 31, 0.08);
+  --fill-active: rgba(29, 29, 31, 0.12);
+  --seg-track: rgba(29, 29, 31, 0.075);
+  --seg-thumb: #ffffff;
+  --seg-thumb-shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 0.5px 1px rgba(15, 23, 42, 0.08);
+  --switch-off: rgba(29, 29, 31, 0.2);
+  --scroll-thumb: rgba(29, 29, 31, 0.26);
+
+  --accent: #b84a24;
+  --accent-hover: #a33e1c;
+  --accent-text: #a9401b;
+  --on-accent: #ffffff;
+  --accent-soft: rgba(184, 74, 36, 0.12);
+  --accent-ring: rgba(184, 74, 36, 0.4);
+  --danger: #c92a2a;
+  --danger-soft: rgba(201, 42, 42, 0.1);
+  --success: #197834;
+  --warning: #945b00;
+  --star: #b07800;
+  --focus-ring: rgba(184, 74, 36, 0.7);
+  --grid-accent: #b84a24;
+  --shadow-play: 0 1px 2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+
+  --stage-0: #b84a24;
+  --stage-1: #9e6e0a;
+  --stage-2: #24786c;
+  --stage-3: #5154bd;
 }
 
+/* Filled-track sliders: the gradient is a component-scoped token so it resolves --val on the input itself. */
+input[type='range'] {
+  --val: 50%;
+  --range-fill: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--val), var(--switch-off) var(--val), var(--switch-off) 100%);
+}
+
+/* Accessibility: reduce transparency → opaque elevated surfaces, no blur. */
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  [data-theme='light'] {
+    --glass-regular-bg: var(--bg-elevated);
+    --glass-clear-bg: var(--bg-elevated);
+    --glass-blur-regular: none;
+    --glass-blur-clear: none;
+  }
+}
+
+/* Accessibility: increased contrast → stronger hairlines and secondary labels. */
+@media (prefers-contrast: more) {
+  :root {
+    --separator: rgba(255, 255, 255, 0.24);
+    --separator-strong: rgba(255, 255, 255, 0.34);
+    --glass-border: rgba(255, 255, 255, 0.3);
+    --label-2: rgba(245, 245, 247, 0.86);
+    --label-3: rgba(245, 245, 247, 0.76);
+  }
+  [data-theme='light'] {
+    --separator: rgba(29, 29, 31, 0.24);
+    --separator-strong: rgba(29, 29, 31, 0.34);
+    --glass-border: rgba(29, 29, 31, 0.28);
+    --label-2: rgba(29, 29, 31, 0.86);
+    --label-3: rgba(29, 29, 31, 0.78);
+  }
+}
+
+/* Accessibility: reduced motion → presses and fades only, no travel; progress snaps. */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --dur-fast: 0ms;
-    --dur-base: 0ms;
+    --dur-press: 0ms;
+    --dur-pop: 120ms;
+    --dur-seg: 0ms;
+    --dur-progress: 0ms;
+    --press-scale: 1;
+    --pop-from-scale: 1;
+    --pop-from-y: 0px;
+    --rise-from-y: 0px;
   }
 }

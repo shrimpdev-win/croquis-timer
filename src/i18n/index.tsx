@@ -32,6 +32,7 @@ const singular: Partial<Record<MessageKey, string>> = {
   'recap.subtitle': '{time} · {count} sketch done', 'toast.restoredExcluded': 'Restored {n} hidden photo',
   'toast.filesLoaded': 'Loaded {n} image', 'empty.lastSelection': 'Last time: {n} selected image · Choose again',
   'empty.lastFolder': 'Last time: {name} · {n} image · Choose again',
+  'spotlight.count': '{n} command', 'spotlight.cmd.recapSub': '{n} card done so far',
 };
 const pluralRules = new Intl.PluralRules('en');
 

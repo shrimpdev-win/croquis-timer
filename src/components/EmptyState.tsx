@@ -2,13 +2,17 @@ import { useEffect, useState } from 'react';
 import { useT } from '../i18n';
 import type { EmptyVariant } from '../types/croquis';
 import { Ico } from './Icons';
-import type { CroquisApp } from './shared';
+import { MOD_KEY, type CroquisApp } from './shared';
 import { Button } from './ui/Button';
 
 const RESTORING_SPINNER_DELAY_MS = 400;
 const MAX_RECENT = 3;
 
-/** Canvas empty state — 5 variants on one drop-zone skeleton (spec §3.5.2). */
+/**
+ * v5 gallery onboarding (Layer 1 — opaque content surface, no glass). One prominent action (choose folder),
+ * a quiet secondary, the drag-and-drop promise and the Ctrl+K hint; recent folders as an inset grouped list.
+ * Same five variants as before: idle · restoring · scanning · noImages · restoreFailed.
+ */
 export function EmptyState({ app, variant }: { app: CroquisApp; variant: EmptyVariant }) {
   const { t, fmtNum } = useT();
   const [showRestoring, setShowRestoring] = useState(false);
@@ -26,7 +30,8 @@ export function EmptyState({ app, variant }: { app: CroquisApp; variant: EmptyVa
   if (variant === 'restoring' && !showRestoring) return <div className="empty" aria-busy="true" />;
 
   const busy = variant === 'restoring' || variant === 'scanning';
-  // D11/D17: a 0-image result must explain why (corrupt / unsupported / unreadable folders).
+  const failed = variant === 'noImages' || variant === 'restoreFailed';
+  // A 0-image result must explain why (corrupt / unsupported / unreadable folders).
   const issues = variant === 'noImages' ? app.issues : null;
   const issueLines: string[] = [];
   if (issues) {
@@ -37,7 +42,6 @@ export function EmptyState({ app, variant }: { app: CroquisApp; variant: EmptyVa
     if (issues.corrupt > 0) issueLines.push(t('notice.corrupt', { n: fmtNum(issues.corrupt) }));
     if (issues.unreadableDirs > 0) issueLines.push(t('notice.unreadableDirs', { n: fmtNum(issues.unreadableDirs) }));
   }
-  const clickable = variant === 'idle';
   const recent = variant === 'idle' || variant === 'restoreFailed' ? app.recentFolders.slice(0, MAX_RECENT) : [];
 
   let title = '';
@@ -59,33 +63,19 @@ export function EmptyState({ app, variant }: { app: CroquisApp; variant: EmptyVa
 
   return (
     <div className="empty" aria-busy={busy}>
-      <div
-        className={`dropzone${clickable ? ' is-clickable' : ''}${app.dragOver ? ' is-over' : ''}`}
-        role={clickable ? 'button' : 'status'}
-        tabIndex={clickable ? 0 : undefined}
-        aria-label={clickable ? t('empty.pickFolder') : undefined}
-        onClick={clickable ? () => void app.pickFolder() : undefined}
-        onKeyDown={
-          clickable
-            ? (e) => {
-                // Only the drop zone itself — Enter/Space on a child button must not open the folder dialog (N03).
-                if (e.target !== e.currentTarget) return;
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  void app.pickFolder();
-                }
-              }
-            : undefined
-        }
-      >
-        <span className={`empty-tile${variant === 'noImages' ? ' is-danger' : ''}`} aria-hidden="true">
-          {busy ? (
-            <span className="spinner" />
-          ) : (
-            <Ico id={variant === 'idle' ? 'i-folder' : 'i-alert'} size={20} />
-          )}
-        </span>
-        <h1 className="empty-title">{title}</h1>
+      <section className={`onboard${app.dragOver ? ' is-over' : ''}${failed ? ' is-failed' : ''}`} aria-labelledby="onboard-title" role={busy ? 'status' : undefined}>
+        {busy || failed ? (
+          <span className={`onboard-mark${failed ? ' is-danger' : ''}`} aria-hidden="true">
+            {busy ? <span className="spinner" /> : <Ico id="i-alert" size={20} />}
+          </span>
+        ) : (
+          <span className="onboard-brand" aria-hidden="true">
+            <Ico id="i-logo" size={20} className="onboard-logo" />
+          </span>
+        )}
+        <h1 id="onboard-title" className="empty-title">
+          {title}
+        </h1>
         {body && <p className="empty-body">{body}</p>}
         {variant === 'noImages' && app.source && <p className="empty-path">{app.source.name}</p>}
         {issueLines.length > 0 && (
@@ -105,16 +95,12 @@ export function EmptyState({ app, variant }: { app: CroquisApp; variant: EmptyVa
         )}
 
         {!busy && (
-          <div className="empty-actions" onClick={(e) => e.stopPropagation()}>
-            <Button variant="primary" size="lg" icon="i-folder" title="Ctrl+O" onClick={() => void app.pickFolder()}>
+          <div className="empty-actions">
+            <Button variant="primary" size="lg" icon="i-folder" title={`${MOD_KEY}+O`} onClick={() => void app.pickFolder()}>
               {t('empty.pickFolder')}
             </Button>
             {variant === 'noImages' && !app.includeSubfolders ? (
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => app.setIncludeSubfolders(true)} /* controller rescans itself (N04) */
-              >
+              <Button variant="secondary" size="lg" onClick={() => app.setIncludeSubfolders(true)} /* controller rescans itself (N04) */>
                 {t('library.subfolders')}
               </Button>
             ) : variant === 'restoreFailed' ? (
@@ -129,42 +115,48 @@ export function EmptyState({ app, variant }: { app: CroquisApp; variant: EmptyVa
           </div>
         )}
 
-        {/* ux-loop #13: picked files can't survive a reload in the browser build — say what was there and offer it back. */}
+        {/* Picked files can't survive a reload in the browser build — say what was there and offer it back. */}
         {variant === 'idle' && app.lastSelection && (
-          <Button
-            variant="ghost"
-            size="md"
-            icon={app.lastSelection.kind === 'files' ? 'i-image' : 'i-folder'}
-            onClick={(e) => {
-              e.stopPropagation();
-              void app.reselectLast();
-            }}
-          >
+          <Button variant="ghost" size="md" icon={app.lastSelection.kind === 'files' ? 'i-image' : 'i-folder'} onClick={() => void app.reselectLast()}>
             {app.lastSelection.kind === 'files' || !app.lastSelection.name
               ? t('empty.lastSelection', { n: fmtNum(app.lastSelection.count) })
               : t('empty.lastFolder', { name: app.lastSelection.name, n: fmtNum(app.lastSelection.count) })}
           </Button>
         )}
+
+        {variant === 'idle' && (
+          <div className="onboard-hints">
+            <span className="onboard-hint">
+              <Ico id="i-image" size={14} />
+              {t('empty.dropHint')}
+            </span>
+            <span className="onboard-hint">
+              <kbd className="keycap">{MOD_KEY} K</kbd>
+              {t('empty.spotlightHint')}
+            </span>
+          </div>
+        )}
         {variant === 'idle' && <p className="empty-formats">{t('empty.formats')}</p>}
-      </div>
+      </section>
 
       {recent.length > 0 && (
-        <div className="empty-recent">
-          <div className="sb-subhead">
-            <span>{t('empty.recent')}</span>
-          </div>
-          <ul className="list" role="list">
+        <section className="empty-recent" aria-labelledby="empty-recent">
+          <h2 id="empty-recent" className="pop-section-label">
+            {t('empty.recent')}
+          </h2>
+          <ul className="grouped" role="list">
             {recent.map((rf) => (
               <li key={`${rf.kind}:${rf.paths.join('|')}`}>
-                <button type="button" className="list-row" title={rf.paths.join('\n')} onClick={() => void app.openRecent(rf)}>
+                <button type="button" className="grouped-row" title={rf.paths.join('\n')} onClick={() => void app.openRecent(rf)}>
                   <Ico id={rf.kind === 'files' ? 'i-image' : 'i-folder'} size={16} />
-                  <span className="list-label">{rf.name}</span>
-                  <span className="list-meta num">{fmtNum(rf.count)}</span>
+                  <span className="grouped-label">{rf.name}</span>
+                  <span className="grouped-meta num">{t('library.count', { n: fmtNum(rf.count) })}</span>
+                  <Ico id="i-chev-right" size={14} className="grouped-chev" />
                 </button>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       )}
     </div>
   );

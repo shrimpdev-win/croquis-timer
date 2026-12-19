@@ -9,7 +9,7 @@ A free, offline desktop timer for gesture and figure drawing practice with refer
 [![Download — shrimpdev.win](https://img.shields.io/badge/Download-shrimpdev.win-FF7A59)](https://shrimpdev.win/en/programs/croquis-timer/)
 [![Checks](https://github.com/shrimpdev-win/croquis-timer/actions/workflows/check.yml/badge.svg)](https://github.com/shrimpdev-win/croquis-timer/actions/workflows/check.yml)
 [![License: GPL-3.0-only](https://img.shields.io/badge/license-GPL--3.0--only-blue)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-informational)](https://shrimpdev.win/en/programs/croquis-timer/)
+[![Version](https://img.shields.io/badge/version-1.1.0-informational)](https://shrimpdev.win/en/programs/croquis-timer/)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-lightgrey)
 ![Stack](https://img.shields.io/badge/stack-Tauri%202%20%C2%B7%20React%2019-24C8DB)
 ![Languages](https://img.shields.io/badge/UI-%ED%95%9C%EA%B5%AD%EC%96%B4%20%C2%B7%20English%20%C2%B7%20%E6%97%A5%E6%9C%AC%E8%AA%9E%20%C2%B7%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-lightgrey)
@@ -22,7 +22,7 @@ A free, offline desktop timer for gesture and figure drawing practice with refer
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/main-dark.png">
-  <img src="docs/screenshots/main-light.png" alt="Croquis Timer running the 27-minute standard class">
+  <img src="docs/screenshots/main-light.png" alt="Croquis Timer v1.1 running the 27-minute standard class with the 48px glass top ribbon">
 </picture>
 
 <sub>The sample photos in the screenshots are public-domain / CC0 photos from Wikimedia Commons.</sub>
@@ -36,16 +36,22 @@ Get the Windows 10/11 installer from the official site:
 - 日本語: https://shrimpdev.win/ja/programs/croquis-timer/
 - 简体中文: https://shrimpdev.win/zh/programs/croquis-timer/
 
-The installer sets the app up for the current user (no administrator rights needed). On first launch you see an empty canvas with the sidebar open. Choose a folder or drop image files on the window, then press play.
+The Modern Custom WebView2 Setup installs the app for the current user (no administrator rights needed), adapts automatically to Windows Dark/Light mode and Korean/English, and lets you choose **Start at Windows sign-in** and **Desktop shortcut** options. On first launch you see a calm gallery canvas with a 48px top ribbon — choose a folder, drop image files on the window, or press **Ctrl+K** for Spotlight.
 
-| Value comparison | ⚙ Settings |
+| Spotlight command bar (`Ctrl+K`) | Timer & class popover (`B`) |
 |---|---|
-| ![Original and grayscale side by side](docs/screenshots/value-compare.png) | ![Language, theme, sound and shortcuts in one panel](docs/screenshots/settings.png) |
+| ![Instant zero-delay Spotlight command bar with fuzzy search](docs/screenshots/spotlight.png) | ![Master timer and class popover with inline stage editing](docs/screenshots/master-class.png) |
+
+| Value comparison (`V`) | ⚙ Settings |
+|---|---|
+| ![Original and grayscale side by side](docs/screenshots/value-compare.png) | ![Language, theme, sound and shortcuts in one popover](docs/screenshots/settings.png) |
 
 ## Features
 
+- **Zero-chrome canvas & 48px Liquid Glass top ribbon.** No permanent sidebars or bottom bars — your reference photo fills the window in Dark Obsidian or Light Warm Alabaster, while Library, Timer/Class, View Tools and Settings open on demand as frosted popovers with a live 2px progress line along the ribbon edge.
+- **Instant `Ctrl+K` Spotlight command bar.** Zero-delay (`0ms`) command palette with bilingual English/Korean fuzzy matching and Hangul initial-consonant search (`ㅎㅂ`, `ㄱㄹㄷ`) to run any preset, class, view transform, recent folder or setting from the keyboard.
 - **Your own photos, nothing uploaded.** Pick a whole folder (with or without subfolders) or individual files. JPEG, PNG, WebP, GIF, BMP and AVIF are supported. Natural sort puts `pose_2.jpg` before `pose_10.jpg`.
-- **Single timer or class.** 30 s / 1 min / 2 min / 5 min presets or any custom time from 5 s to 99:59. A class chains up to six stages; the built-in 27-minute standard class runs 30 s × 6 → 1 min × 6 → 2 min × 4 → 5 min × 2 (18 cards).
+- **Single timer or class.** 30 s / 1 min / 2 min / 5 min presets or any custom time from 5 s to 99:59. A class chains up to six stages with inline stage editing inside the Timer & Class popover; the built-in 27-minute standard class runs 30 s × 6 → 1 min × 6 → 2 min × 4 → 5 min × 2 (18 cards).
 - **Breathing room.** A 3-second start countdown, optional prep time between cards with a blurred preview of the next photo, a stage-change banner, and ↑ / ↓ to add or remove 15 s on the current card.
 - **See the values.** Press **V** to put the original next to a value study that cycles grayscale → 2-tone notan → 3-tone → 5-tone, with an adjustable threshold. Grayscale, horizontal/vertical flip, 90° rotation, four grid overlays and zoom up to 800 % are one key away.
 - **Unseen first.** In shuffle mode, photos you have not seen in the last 7 days come first. Press **X** to hide a photo from the folder without deleting the file.
@@ -60,18 +66,20 @@ Press **?** (or **Shortcuts** in ⚙ Settings) to see every in-app and global sh
 
 | Key | Action |
 |---|---|
+| Ctrl+K / Cmd+K | Spotlight command bar |
 | Space / double-click canvas | Play / pause |
 | ← / → | Previous / next card |
 | ↑ / ↓ | +15 s / −15 s on this card |
 | R | Restart this card |
 | X / Delete | Hide this photo from the folder |
-| G / V / F / O | Grayscale / value compare / flip / cycle grid |
+| G / V / F (or H) / O | Grayscale / value compare / flip horizontal / cycle grid |
 | Shift+F / Q / E | Flip vertical / rotate left / rotate right |
 | + / − / Ctrl+wheel | Zoom (50–800 %) |
 | 1 / 0 | 100 % / reset zoom and position |
-| B / M / Z | Sidebar / mini window / focus mode |
+| B / M / Z | Timer & class popover / mini window / focus mode |
 | S | Favorite this photo |
 | Ctrl+O | Choose folder |
+| ? / Esc | Shortcuts sheet / close popover or modal |
 
 Global shortcuts are off by default. Turn them on in ⚙ Settings.
 
@@ -104,7 +112,9 @@ npm run lint:tokens
 npm test
 npm run build
 cargo test --manifest-path src-tauri/Cargo.toml --lib
-npm run tauri build  # NSIS and MSI installers
+cargo test --locked --manifest-path installer/Cargo.toml
+npm run tauri build  # base NSIS and MSI bundles
+npm run build:setup  # wraps NSIS payload into Modern Custom WebView2 Setup
 ```
 
 ## Privacy

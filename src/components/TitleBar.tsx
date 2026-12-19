@@ -1,97 +1,110 @@
+import { useRef, type CSSProperties } from 'react';
 import { useT } from '../i18n';
-import { ClassStepper } from './ClassStepper';
+import { fmtClock } from '../i18n/format';
 import { Ico } from './Icons';
-import { SettingsMenu } from './SettingsMenu';
-import type { CroquisApp } from './shared';
+import { LibraryPopover } from './ribbon/LibraryPopover';
+import { MasterPopover } from './ribbon/MasterPopover';
+import { SettingsPopover } from './ribbon/SettingsPopover';
+import { ViewPopover } from './ribbon/ViewPopover';
+import { STAGE_TONES, MOD_KEY, cardProgress, type CroquisApp } from './shared';
 import { IconButton } from './ui/IconButton';
+import { tipAttrs } from './ui/Tooltip';
 import { WindowControls } from './WindowControls';
 
-interface TitleBarProps {
-  app: CroquisApp;
-  sidebarVisible: boolean;
-  /** Narrow layout with the overlay sidebar open: the toggle shows a pressed state (v4 A5). */
-  overlayOpen: boolean;
-  onToggleSidebar: () => void;
-}
-
 /**
- * Zone 1 — 40 integrated titlebar.
- * Every non-interactive element carries `data-tauri-drag-region`
- * (drag + double-click maximize handled natively by Tauri).
+ * v5 — 48px precision top ribbon (Regular Glass + inset specular + 2px GPU scaleX hairline).
+ *   left   · app mark · folder chip (library popover) · mode chip (timer · class popover)
+ *   centre · optically aligned tabular timer · ← ▶ → · Ctrl K Spotlight chip
+ *   right  · quick view toggles · view popover · mini · pin · settings · Windows 11 captions
+ * Every non-interactive element carries `data-tauri-drag-region` (drag + double-click maximise, native).
  */
-export function TitleBar({ app, sidebarVisible, overlayOpen, onToggleSidebar }: TitleBarProps) {
-  const { t, fmtNum } = useT();
-  const showClass = app.timerMode === 'class' && app.hasItems;
+export function TitleBar({ app }: { app: CroquisApp }) {
+  const { t } = useT();
+  const { frac, warn } = cardProgress(app);
+  const disabled = !app.hasItems;
+  const paused = !app.running && app.hasItems && frac > 0 && app.remaining > 0;
+  const tone = app.timerMode === 'class' ? ` is-class tone-${app.stageIdx % STAGE_TONES}` : '';
+  const timerState = warn ? ' is-warn' : app.running ? ' is-running' : paused ? ' is-paused' : '';
 
   return (
-    <header className={`titlebar${showClass ? ' has-stepper' : ''}${app.source ? '' : ' is-empty'}`} data-tauri-drag-region aria-label={t('a11y.titlebar')}>
-      <div className="tb-left" data-tauri-drag-region>
-        {/* v3 §8: when docked this zone is exactly sidebar-wide, so the folder name starts on the canvas edge. */}
-        <div className="tb-brandzone" data-tauri-drag-region>
-          <span className="tb-brand" data-tauri-drag-region>
-            <Ico id="i-logo" size={16} className="tb-logo" />
-            <span className="tb-name" data-tauri-drag-region>
-              {t('app.name')}
-            </span>
-          </span>
-          <IconButton
-            icon={sidebarVisible ? 'i-panel-close' : 'i-panel-open'}
-            size={28}
-            label={t('titlebar.toggleSidebar')}
-            shortcut="B"
-            tipAlign="start"
-            aria-expanded={sidebarVisible}
-            pressed={overlayOpen}
-            className="tb-sb-toggle"
-            onClick={onToggleSidebar}
-          />
-        </div>
-        {app.source && (
-          <>
-            <span className="tb-divider" aria-hidden="true" data-tauri-drag-region />
-            <span className="tb-folder" data-tauri-drag-region title={app.source.path}>
-              <Ico id={app.source.kind === 'files' ? 'i-image' : 'i-folder'} size={14} />
-              <span className="tb-folder-name" data-tauri-drag-region>
-                {app.source.name}
-              </span>
-            </span>
-            {/* Class mode: the stepper's "1/6" is the only fraction on screen (v4 A5). */}
-            {app.hasItems && !showClass && (
-              <span className="tb-count num" data-tauri-drag-region>
-                {t('titlebar.folderCount', { cur: fmtNum(app.pos + 1), total: fmtNum(app.items.length) })}
-              </span>
-            )}
-          </>
-        )}
+    <header
+      className={`ribbon${app.zenHidden ? ' is-zen-hidden' : ''}${app.source ? '' : ' is-empty'}`}
+      data-tauri-drag-region
+      aria-label={t('a11y.titlebar')}
+    >
+      <div className="rb-left" data-tauri-drag-region>
+        <span className="app-mark" data-tauri-drag-region aria-hidden="true">
+          <Ico id="i-logo" size={20} />
+        </span>
+        <LibraryPopover app={app} />
+        <MasterPopover app={app} />
       </div>
 
-      <div className="tb-drag" data-tauri-drag-region />
-      {showClass && (
-        <div className="tb-center" data-tauri-drag-region>
-          <ClassStepper app={app} />
+      <div className="rb-center" data-tauri-drag-region>
+        <div className={`timer-group${tone}`} role="group" aria-label={t('a11y.controls')}>
+          <button
+            type="button"
+            className={`timer-readout has-tip${timerState}`}
+            aria-label={`${app.running ? t('timer.running') : t('timer.paused')} · ${fmtClock(app.remaining)} — ${t('ribbon.timerSettings')}`}
+            aria-haspopup="dialog"
+            aria-expanded={app.timerPopoverOpen}
+            {...tipAttrs({ label: t('ribbon.timerSettings'), shortcut: 'B' })}
+            onClick={() => app.setTimerPopoverOpen(!app.timerPopoverOpen)}
+          >
+            {/* State lives in the dot, never in a shifting glyph — the digits keep one horizontal axis. */}
+            <span className="timer-dot" aria-hidden="true" />
+            <span className="timer-digits num" role="timer">
+              {fmtClock(app.remaining)}
+            </span>
+          </button>
+          <IconButton icon="i-prev" size={28} label={t('control.prev')} shortcut="←" disabled={disabled} onClick={() => app.stepCard(-1)} />
+          <button
+            type="button"
+            className={`play-btn has-tip${app.running ? ' is-running' : ''}`}
+            aria-label={app.running ? t('control.pause') : t('control.play')}
+            {...tipAttrs({ label: app.running ? t('control.pause') : t('control.play'), shortcut: 'Space' })}
+            disabled={disabled}
+            onClick={app.togglePlay}
+          >
+            <Ico id={app.running ? 'i-pause' : 'i-play'} size={14} className={app.running ? 'ico-pause' : 'ico-play'} />
+          </button>
+          <IconButton icon="i-next" size={28} label={t('control.next')} shortcut="→" disabled={disabled} onClick={() => app.stepCard(1)} />
         </div>
-      )}
+        <button
+          type="button"
+          className="cmd-chip has-tip"
+          aria-haspopup="dialog"
+          aria-expanded={app.spotlightOpen}
+          aria-label={`${t('spotlight.title')} (${MOD_KEY}+K)`}
+          {...tipAttrs({ label: t('spotlight.title'), shortcut: `${MOD_KEY}+K` })}
+          onClick={() => app.setSpotlightOpen(!app.spotlightOpen)}
+        >
+          <Ico id="i-search" size={14} />
+          <span className="cmd-chip-text">{t('spotlight.chip')}</span>
+          <kbd className="keycap">{MOD_KEY} K</kbd>
+        </button>
+      </div>
 
-      <div className="tb-right">
-        {/* 2026-12-09: language + theme (+ sound, shortcuts, display) live behind one ⚙. */}
-        <SettingsMenu app={app} />
-        <IconButton
-          icon="i-mini"
-          size={28}
-          label={t('titlebar.mini')}
-          shortcut="M"
-          tipAlign="end"
-          pressed={app.mini}
-          onClick={() => void app.toggleMini()}
-        />
+      <div className="rb-right" data-tauri-drag-region>
+        <div className="rb-quick" role="group" aria-label={t('view.section')}>
+          <IconButton icon="i-gray" size={28} label={t('control.gray')} shortcut="G" pressed={app.gray} onClick={app.toggleGray} />
+          <IconButton icon="i-value" size={28} label={t('shortcuts.compare')} shortcut="V" pressed={app.compare} onClick={app.toggleCompare} />
+          <IconButton icon="i-flip" size={28} label={t('ribbon.flipH')} shortcut="F" pressed={app.flip} onClick={app.toggleFlip} />
+          <IconButton icon="i-grid" size={28} label={t('control.grid')} shortcut="O" pressed={app.grid !== 'off'} onClick={app.cycleGrid} />
+        </div>
+        <ViewPopover app={app} />
+        <IconButton icon="i-zen" size={28} label={t('shortcuts.zen')} shortcut="Z" tipAlign="end" pressed={app.zen} className="rb-zen" onClick={app.toggleZen} />
+        <IconButton icon="i-mini" size={28} label={t('titlebar.mini')} shortcut="M" tipAlign="end" pressed={app.mini} onClick={() => void app.toggleMini()} />
         <IconButton
           icon="i-pin"
           size={28}
           label={app.pinned ? t('titlebar.pinOn') : t('titlebar.pinOff')}
           tipAlign="end"
           pressed={app.pinned}
+          className="rb-pin"
           onClick={app.togglePinned}
         />
+        <SettingsPopover app={app} />
         {/* Always rendered so browser QA matches the desktop chrome; controller no-ops outside Tauri. */}
         <WindowControls
           isMaximized={app.isMaximized}
@@ -100,6 +113,28 @@ export function TitleBar({ app, sidebarVisible, overlayOpen, onToggleSidebar }: 
           onClose={app.closeWindow}
         />
       </div>
+
+      <RibbonProgress frac={frac} warn={warn} tone={tone} label={t('a11y.progress')} visible={app.hasItems} />
     </header>
+  );
+}
+
+/** 2px hairline on the ribbon's bottom edge — `transform: scaleX()` only (no width reflow); snaps back on a new card. */
+function RibbonProgress({ frac, warn, tone, label, visible }: { frac: number; warn: boolean; tone: string; label: string; visible: boolean }) {
+  const last = useRef(frac);
+  const rewind = frac < last.current - 0.001;
+  last.current = frac;
+  const style = { transform: `scaleX(${frac.toFixed(4)})` } as CSSProperties;
+  return (
+    <div
+      className={`rb-progress${tone}${warn ? ' is-warn' : ''}${visible ? '' : ' is-idle'}`}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(frac * 100)}
+    >
+      <i className={rewind ? 'is-rewind' : undefined} style={style} />
+    </div>
   );
 }

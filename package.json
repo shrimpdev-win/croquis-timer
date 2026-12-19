@@ -1,7 +1,7 @@
 {
   "name": "croquis-timer",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Free offline croquis and gesture drawing timer that plays reference photos from your own folders (30 s, 1, 2, 5 min and 27-minute classes)",
   "license": "GPL-3.0-only",
   "homepage": "https://shrimpdev.win/en/programs/croquis-timer/",
@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint:tokens": "node scripts/lint-tokens.mjs",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "build:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows-setup.ps1"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",

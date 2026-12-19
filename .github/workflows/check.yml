@@ -32,7 +32,11 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: src-tauri
+          workspaces: |
+            src-tauri
+            installer
       - name: Create frontend placeholder
         run: New-Item -ItemType Directory -Force dist | Out-Null; Set-Content dist/index.html '<!doctype html>'
       - run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+      - name: Test custom setup wrapper (no payload embedded)
+        run: cargo test --locked --manifest-path installer/Cargo.toml

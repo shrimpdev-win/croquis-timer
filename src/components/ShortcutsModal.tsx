@@ -8,7 +8,7 @@ import {
   type GlobalShortcutAction,
   type GlobalShortcutBindings,
 } from '../types/croquis';
-import type { CroquisApp } from './shared';
+import { MOD_KEY, type CroquisApp } from './shared';
 import { Button } from './ui/Button';
 import { IconButton } from './ui/IconButton';
 import { Kbd } from './ui/Kbd';
@@ -17,6 +17,7 @@ import { Switch } from './ui/Switch';
 
 /** In-app keys. Key caps are language-neutral; descriptions come from i18n. */
 const APP_KEYS: ReadonlyArray<{ keys: string; desc: MessageKey }> = [
+  { keys: `${MOD_KEY}+K`, desc: 'spotlight.title' },
   { keys: 'Space', desc: 'shortcuts.play' },
   { keys: '← →', desc: 'shortcuts.prevNext' },
   { keys: 'R', desc: 'shortcuts.reset' },
@@ -25,7 +26,7 @@ const APP_KEYS: ReadonlyArray<{ keys: string; desc: MessageKey }> = [
   { keys: 'X / Del', desc: 'shortcuts.exclude' },
   { keys: 'G', desc: 'shortcuts.gray' },
   { keys: 'V', desc: 'shortcuts.compare' },
-  { keys: 'F', desc: 'shortcuts.flip' },
+  { keys: 'F / H', desc: 'shortcuts.flip' },
   { keys: 'Shift+F', desc: 'shortcuts.flipV' },
   { keys: 'Q / E', desc: 'shortcuts.rotate' },
   { keys: 'O', desc: 'shortcuts.grid' },
@@ -37,8 +38,8 @@ const APP_KEYS: ReadonlyArray<{ keys: string; desc: MessageKey }> = [
   { keys: '×2', desc: 'shortcuts.doubleClickPlay' },
   { keys: 'M', desc: 'shortcuts.mini' },
   { keys: 'Z', desc: 'shortcuts.zen' },
-  { keys: 'B', desc: 'shortcuts.sidebar' },
-  { keys: 'Ctrl+O', desc: 'shortcuts.open' },
+  { keys: 'B', desc: 'ribbon.timerSettings' },
+  { keys: `${MOD_KEY}+O`, desc: 'shortcuts.open' },
   { keys: '?', desc: 'shortcuts.openSheet' },
   { keys: 'Esc', desc: 'shortcuts.esc' },
 ];

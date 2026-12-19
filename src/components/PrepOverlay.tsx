@@ -88,7 +88,7 @@ export function ZenProgress({ app }: { app: CroquisApp }) {
   return (
     <>
       <div className={`zen-bar${tone}${warn ? ' is-warn' : ''}`} aria-hidden="true">
-        <i style={{ width: `${(frac * 100).toFixed(2)}%` }} />
+        <i style={{ transform: `scaleX(${frac.toFixed(4)})` }} />
       </div>
       {app.zenTimerMode === 'bar_clock' && (
         <span className={`zen-clock num${warn ? ' is-warn' : ''}`} aria-hidden="true">
