@@ -356,6 +356,15 @@ export const zh = {
   'empty.dropHint': "也可以把文件夹或图片拖到此窗口",
   'empty.spotlightHint': "搜索所有命令",
   'toast.excludedLibrary': "已隐藏照片（可在素材库中恢复）",
+  'library.gallery': "图库画廊",
+  'library.galleryPreview': "所选图片预览",
+  'library.galleryPrev': "上一张图片",
+  'library.galleryNext': "下一张图片",
+  'library.galleryClosePreview': "关闭预览",
+  'library.galleryOpenOnStage': "在画布打开",
+  'library.galleryShowMore': "展开更多（剩余 {n} 张）",
+  'library.galleryEmpty': "没有可显示的图片",
+  'library.galleryBroken': "无法加载图片",
 } satisfies Messages;
 
 export default zh;

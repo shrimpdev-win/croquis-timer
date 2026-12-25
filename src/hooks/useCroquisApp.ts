@@ -123,6 +123,7 @@ export interface CroquisAppController {
   classTotalSec: number;
   togglePlay: () => void;
   stepCard: (delta: number) => void;
+  jumpToOrderPos: (orderPos: number) => void;
   restartCard: () => void;
   setDuration: (sec: number) => void;
   selectRoutine: (idx: number) => void;
@@ -664,14 +665,27 @@ export function useCroquisApp(): CroquisAppController {
     const len = session.order.length;
     if (!len) return;
     // v4: keep the previous card and the next two decoded (-1, +1, +2).
-    const images = [-1, 1, 2].map(offset => {
+    const srcs = new Set<string>();
+    for (const offset of [-1, 1, 2]) {
       const item = session.items[session.order[(((session.pos + offset) % len) + len) % len]];
-      if (!item || item.broken) return null;
+      if (!item || item.broken) continue;
+      const src = bridge.resolveImageSrc(item);
+      if (src) srcs.add(src);
+    }
+    const images: HTMLImageElement[] = [];
+    for (const src of srcs) {
       const img = new Image();
-      img.src = bridge.resolveImageSrc(item);
-      return img;
-    });
-    return () => { images.length = 0; };
+      img.src = src;
+      images.push(img);
+    }
+    return () => {
+      for (const img of images) {
+        img.onload = null;
+        img.onerror = null;
+        img.src = '';
+      }
+      images.length = 0;
+    };
   }, [session.items, session.order, session.pos]);
 
   function resetDrawn() {
@@ -733,6 +747,21 @@ export function useCroquisApp(): CroquisAppController {
     resetView();
     lastTick.current = performance.now();
     patch({ pos, remaining: s.duration, classDone: false, ...idle });
+  }
+  function jumpToOrderPos(orderPos: number) {
+    const s = live.current;
+    if (!Number.isInteger(orderPos) || orderPos < 0 || orderPos >= s.order.length) return;
+    const item = s.items[s.order[orderPos]];
+    if (!item || item.broken) return;
+    resetView();
+    lastTick.current = performance.now();
+    if (ui.current.recap !== null) change({ recap: null });
+    if (s.classDone) {
+      resetDrawn();
+      patch({ ...timerStart(preferences.current), ...idle, pos: orderPos });
+    } else {
+      patch({ ...idle, pos: orderPos, remaining: s.duration, classDone: false });
+    }
   }
   function togglePlay() {
     const s = live.current;
@@ -1337,7 +1366,7 @@ export function useCroquisApp(): CroquisAppController {
         const normalBounds = await bridge.enterNativeMiniMode({ miniBounds: p.miniBounds, pinned: true, opacity: p.miniOpacity });
         if (!mountedRef.current) return;
         if (normalBounds) setPreferences({ normalBounds });
-        change({ mini: true, miniPinned: true, timerPopoverOpen: false, langMenuOpen: false, narrowOverlayOpen: false, zenHidden: false });
+        change({ mini: true, miniPinned: true, ...RIBBON_CLOSED, spotlightOpen: false, narrowOverlayOpen: false, zenHidden: false });
         notify('toast.miniOn');
       }
     } catch { windowError(); }
@@ -1446,8 +1475,9 @@ export function useCroquisApp(): CroquisAppController {
     // Dialog-like layers own the keyboard until dismissed.
     if (u.shortcutsModalOpen || u.pendingModeSwitch || u.recap) return;
     const target = e.target instanceof HTMLElement ? e.target : null;
+    const anyPopoverOpen = u.langMenuOpen || u.timerPopoverOpen || u.libraryPopoverOpen || u.viewPopoverOpen;
     if (shouldIgnoreGlobalShortcut({ code: e.code, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey,
-      menuOpen: u.langMenuOpen, target: target && { tagName: target.tagName,
+      menuOpen: anyPopoverOpen && !(e.code === 'KeyB' && u.timerPopoverOpen), target: target && { tagName: target.tagName,
         type: (target as HTMLInputElement).type, isContentEditable: target.isContentEditable } })) return;
     let action: (() => void) | undefined;
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyO') action = () => void pick('folder');
@@ -1746,7 +1776,7 @@ export function useCroquisApp(): CroquisAppController {
     reselectLast: () => pick(ui.current.lastSelection?.kind ?? 'files'),
     handleBrowserFolderInput: files => browserInput(files, 'folder'),
     handleBrowserFilesInput: files => browserInput(files, 'files'), registerBrowserPickers,
-    setTimerMode, togglePlay, stepCard, restartCard, setDuration, selectRoutine, startClass, editStep, addStep, removeStep,
+    setTimerMode, togglePlay, stepCard, jumpToOrderPos, restartCard, setDuration, selectRoutine, startClass, editStep, addStep, removeStep,
     resetRoutine: () => {
       const p = preferences.current;
       const defaults = cloneRoutines();

@@ -354,6 +354,15 @@ export const ko = {
   'empty.dropHint': "폴더나 이미지를 이 창으로 끌어다 놓아도 돼요",
   'empty.spotlightHint': "모든 명령 검색",
   'toast.excludedLibrary': "사진을 숨겼습니다 (라이브러리에서 복원 가능)",
+  'library.gallery': "갤러리",
+  'library.galleryPreview': "선택한 이미지 미리보기",
+  'library.galleryPrev': "이전 이미지",
+  'library.galleryNext': "다음 이미지",
+  'library.galleryClosePreview': "미리보기 닫기",
+  'library.galleryOpenOnStage': "이 사진 보기",
+  'library.galleryShowMore': "더 보기 ({n}장 남음)",
+  'library.galleryEmpty': "표시할 이미지가 없어요",
+  'library.galleryBroken': "이미지를 불러올 수 없어요",
 } as const;
 
 export default ko;

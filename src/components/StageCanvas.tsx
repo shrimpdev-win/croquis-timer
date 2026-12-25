@@ -183,7 +183,16 @@ export function StageCanvas({ app }: { app: CroquisApp }) {
   const live = useRef({ togglePlay: app.togglePlay, blocked: false });
   live.current = {
     togglePlay: app.togglePlay,
-    blocked: !app.hasItems || app.shortcutsModalOpen || !!app.pendingModeSwitch || !!app.recap || app.langMenuOpen || app.spotlightOpen,
+    blocked:
+      !app.hasItems ||
+      app.shortcutsModalOpen ||
+      !!app.pendingModeSwitch ||
+      !!app.recap ||
+      app.langMenuOpen ||
+      app.timerPopoverOpen ||
+      app.libraryPopoverOpen ||
+      app.viewPopoverOpen ||
+      app.spotlightOpen,
   };
   useEffect(() => {
     /*

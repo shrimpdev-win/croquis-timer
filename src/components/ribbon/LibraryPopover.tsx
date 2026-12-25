@@ -7,6 +7,7 @@ import { Popover } from '../ui/Popover';
 import { Segmented } from '../ui/Segmented';
 import { Switch } from '../ui/Switch';
 import { tipAttrs } from '../ui/Tooltip';
+import { LibraryGallery } from './LibraryGallery';
 
 const MAX_RECENT = 5;
 
@@ -90,6 +91,8 @@ export function LibraryPopover({ app }: { app: CroquisApp }) {
             {t('library.pickFiles')}
           </Button>
         </div>
+
+        {(src !== null || app.scanning) && <LibraryGallery app={app} onJump={close} />}
 
         {recent.length > 0 && (
           <section className="pop-section" aria-labelledby="lib-recent">

@@ -237,6 +237,20 @@ describe('Croquis Timer core engine', () => {
     expect(shouldIgnoreGlobalShortcut({ target: { tagName: 'BODY' }, code: 'KeyG', isComposing: true })).toBe(true);
   });
 
+  it('blocks stage navigation/playback shortcuts while a popover/menu is open, while still allowing Escape', () => {
+    for (const code of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'KeyR', 'KeyG', 'KeyV', 'KeyF', 'KeyB']) {
+      expect(shouldIgnoreGlobalShortcut({ target: { tagName: 'BUTTON' }, code, menuOpen: true })).toBe(true);
+      expect(shouldIgnoreGlobalShortcut({ target: null, code, menuOpen: true })).toBe(true);
+    }
+    // Escape always passes through so open popovers/menus can be dismissed from any focus target.
+    expect(shouldIgnoreGlobalShortcut({ target: { tagName: 'BUTTON' }, code: 'Escape', menuOpen: true })).toBe(false);
+    expect(shouldIgnoreGlobalShortcut({ target: null, code: 'Escape', menuOpen: true })).toBe(false);
+    // Ctrl+K / Meta+K are intercepted prior to shouldIgnoreGlobalShortcut by Spotlight; shouldIgnoreGlobalShortcut itself blocks modifier chords other than Ctrl/Meta+O (and even Ctrl+O when menuOpen).
+    expect(shouldIgnoreGlobalShortcut({ target: null, code: 'KeyK', ctrlKey: true, menuOpen: true })).toBe(true);
+    expect(shouldIgnoreGlobalShortcut({ target: null, code: 'KeyK', metaKey: true, menuOpen: true })).toBe(true);
+    expect(shouldIgnoreGlobalShortcut({ target: null, code: 'KeyO', ctrlKey: true, menuOpen: true })).toBe(true);
+  });
+
   it('scans browser dropped files with subfolder filtering, corrupt detection, and object URL tracking', () => {
     let seq = 0;
     const createSpy = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => `blob:test/${++seq}`);

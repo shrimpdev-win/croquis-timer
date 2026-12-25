@@ -79,9 +79,9 @@ export function SessionRecapModal({ app }: { app: CroquisApp }) {
         )}
 
         <section className="recap-block" aria-label={t('recap.bookmarksTitle')}>
-          <div className="sb-subhead">
+          <div className="recap-subhead">
             <span>{t('recap.bookmarksTitle')}</span>
-            {marked.length > 0 && <span className="sb-meta num">{fmtNum(marked.length)}</span>}
+            {marked.length > 0 && <span className="recap-meta num">{fmtNum(marked.length)}</span>}
           </div>
           {marked.length ? (
             <ul className="recap-thumbs">
@@ -95,7 +95,7 @@ export function SessionRecapModal({ app }: { app: CroquisApp }) {
               })}
             </ul>
           ) : (
-            <p className="sb-hint">{t('recap.noBookmarks')}</p>
+            <p className="recap-hint">{t('recap.noBookmarks')}</p>
           )}
         </section>
 
@@ -105,7 +105,7 @@ export function SessionRecapModal({ app }: { app: CroquisApp }) {
               <li key={d.date} className={d.count > 0 ? 'is-on' : ''} title={`${d.date} · ${fmtNum(d.count)}`} />
             ))}
           </ol>
-          <span className="lib-streak num">{streak}</span>
+          <span className="recap-streak-text num">{streak}</span>
         </section>
       </div>
 

@@ -356,6 +356,15 @@ export const ja = {
   'empty.dropHint': "フォルダや画像をこのウィンドウにドロップしてもOK",
   'empty.spotlightHint': "すべてのコマンドを検索",
   'toast.excludedLibrary': "写真を非表示にしました（ライブラリで復元できます）",
+  'library.gallery': "ギャラリー",
+  'library.galleryPreview': "選択画像のプレビュー",
+  'library.galleryPrev': "前の画像",
+  'library.galleryNext': "次の画像",
+  'library.galleryClosePreview': "プレビューを閉じる",
+  'library.galleryOpenOnStage': "ステージで開く",
+  'library.galleryShowMore': "さらに表示（残り{n}枚）",
+  'library.galleryEmpty': "表示できる画像がありません",
+  'library.galleryBroken': "画像を読み込めません",
 } satisfies Messages;
 
 export default ja;

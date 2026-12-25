@@ -356,6 +356,15 @@ export const en = {
   'empty.dropHint': "Or drag a folder or images onto this window",
   'empty.spotlightHint': "Search every command",
   'toast.excludedLibrary': "Photo hidden (restore it from the library)",
+  'library.gallery': "Gallery",
+  'library.galleryPreview': "Selected image preview",
+  'library.galleryPrev': "Previous image",
+  'library.galleryNext': "Next image",
+  'library.galleryClosePreview': "Close preview",
+  'library.galleryOpenOnStage': "Open on stage",
+  'library.galleryShowMore': "Show more ({n} left)",
+  'library.galleryEmpty': "No images to show",
+  'library.galleryBroken': "Unable to load image",
 } satisfies Messages;
 
 export default en;

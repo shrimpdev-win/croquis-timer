@@ -167,7 +167,7 @@ export function ShortcutsModal({ app }: { app: CroquisApp }) {
       </header>
       <div className="sheet-cols">
         <section className="sheet-col" aria-labelledby="sheet-app">
-          <h3 id="sheet-app" className="sb-title">
+          <h3 id="sheet-app" className="sheet-section-title">
             {t('shortcuts.appSection')}
           </h3>
           <dl className="keys">
@@ -191,7 +191,7 @@ export function ShortcutsModal({ app }: { app: CroquisApp }) {
             }}
           />
           {/* ux-loop #6: rows stay editable while the switch is off — say why nothing happens yet. */}
-          {!app.globalShortcuts && <p className="sb-hint" role="note">{t('shortcuts.globalOffHint')}</p>}
+          {!app.globalShortcuts && <p className="sheet-hint" role="note">{t('shortcuts.globalOffHint')}</p>}
           <ul className="binds" aria-disabled={!app.globalShortcuts}>
             {GLOBAL_SHORTCUT_ACTIONS.map((a) => {
               const fail = failed.get(a);
@@ -222,7 +222,7 @@ export function ShortcutsModal({ app }: { app: CroquisApp }) {
           </ul>
           {/* ux-loop #4: Shift+K was only struck through — give the rule. */}
           {capturing && rejected && (
-            <p className="sb-hint is-warn" role="alert">
+            <p className="sheet-hint is-warn" role="alert">
               {t('shortcuts.needsModifier')}
             </p>
           )}

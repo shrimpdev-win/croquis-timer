@@ -162,7 +162,9 @@
   --zen-progress-h: 3px;
 
   /* Popover / sheet widths */
-  --pop-library-w: 340px;
+  --pop-library-w: 360px;
+  --gallery-preview-h: 156px;
+  --gallery-grid-max-h: 204px;
   --pop-master-w: 400px;
   --pop-view-w: 356px;
   --pop-settings-w: 348px;
