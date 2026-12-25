@@ -46,7 +46,7 @@ export function LibraryPopover({ app }: { app: CroquisApp }) {
               <span className="chip-sep" aria-hidden="true">
                 ·
               </span>
-              <span className="chip-meta num">{t('titlebar.folderCount', { cur: fmtNum(app.pos + 1), total: fmtNum(app.items.length) })}</span>
+              <span className="chip-meta num">{t('titlebar.folderCount', { cur: fmtNum(app.pos + 1), total: fmtNum(app.order.length || app.items.length) })}</span>
             </>
           )}
           <Ico id="i-chev-down" size={12} className="chip-chev" />

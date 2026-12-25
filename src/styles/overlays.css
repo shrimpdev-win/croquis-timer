@@ -233,7 +233,8 @@
     .recap-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sp-4); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .zen-bar i, .mini-progress i { transition-duration: 0ms; }
+    .zen-bar i, .mini-progress i, .modal, .stage-banner { transition-duration: 0ms; }
+    .prep-num { animation: none; }
   }
 }
 

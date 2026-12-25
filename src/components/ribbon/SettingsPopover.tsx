@@ -109,6 +109,7 @@ export function SettingsPopover({ app }: { app: CroquisApp }) {
         </section>
 
         <section className="pop-card" aria-label={t('settings.display')}>
+          <Switch label={t('mini.pin')} checked={app.pinned} onChange={() => app.togglePinned()} />
           <Switch label={t('ribbon.autoClosePanels')} checked={app.autoCollapseOnPlay} onChange={app.setAutoCollapseOnPlay} />
           <Switch label={t('shortcuts.doubleClickPlay')} checked={app.doubleClickPlay} onChange={app.setDoubleClickPlay} />
         </section>

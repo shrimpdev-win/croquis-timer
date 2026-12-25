@@ -327,15 +327,25 @@ describe('v5 Settings cogwheel icon & Library mini gallery (E2E)', () => {
         await page.send('DOM.setFileInputFiles', { nodeId, files });
         await expect.poll(() => page.evaluate("document.querySelector('.folder-chip .folder-name')?.textContent")).toContain('29장');
 
-        // Open LibraryPopover and verify 24-item pagination + Show More
+        // Open LibraryPopover and verify O(1) 24-item sliding page window (page 1 -> page 2 -> page 1)
         await click(page, '.folder-chip');
         await expect.poll(() => page.evaluate("document.querySelectorAll('.lib-gallery-thumb').length")).toBe(24);
-        await expect.poll(() => page.evaluate("document.querySelector('.lib-gallery > button.btn-secondary')?.textContent ?? ''")).toContain('더 보기 (5장 남음)');
+        await expect.poll(() => page.evaluate("document.querySelector('.lib-gallery-page-meta')?.textContent ?? ''")).toContain('1–24 / 29');
 
-        // Expand remaining 5 items
-        await click(page, '.lib-gallery > button.btn-secondary');
-        await expect.poll(() => page.evaluate("document.querySelectorAll('.lib-gallery-thumb').length")).toBe(29);
-        await expect.poll(() => page.evaluate("!!document.querySelector('.lib-gallery > button.btn-secondary')")).toBe(false);
+        // Advance to page 2 -> renders only remaining 5 items (never accumulates > 24), then return to page 1
+        await click(page, '.lib-gallery-pager button[aria-label="다음"]');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.lib-gallery-thumb').length")).toBe(5);
+        await expect.poll(() => page.evaluate("document.querySelector('.lib-gallery-page-meta')?.textContent ?? ''")).toContain('25–29 / 29');
+        await click(page, '.lib-gallery-pager button[aria-label="이전"]');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.lib-gallery-thumb').length")).toBe(24);
+        await expect.poll(() => page.evaluate("document.querySelector('.lib-gallery-page-meta')?.textContent ?? ''")).toContain('1–24 / 29');
+
+        // Locate broken-29.png on whichever page shuffle placed it
+        const brokenOnPage1 = await page.evaluate("!!document.querySelector('.lib-gallery-thumb[title=\"broken-29.png\"]')");
+        if (!brokenOnPage1) {
+          await click(page, '.lib-gallery-pager button[aria-label="다음"]');
+          await expect.poll(() => page.evaluate("!!document.querySelector('.lib-gallery-thumb[title=\"broken-29.png\"]')")).toBe(true);
+        }
 
         // Locate broken-29.png, scroll into view to ensure image decode attempt, wait for broken state
         await page.evaluate(`(() => {
@@ -372,4 +382,90 @@ describe('v5 Settings cogwheel icon & Library mini gallery (E2E)', () => {
       await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
     }
   }, 40000);
+
+  it('keeps O(1) <=24 mounted thumbs on 60-file wrap and enforces timer-readout toggle, 00:05 clamp, 6-step cap, and mode-switch popover dismissal', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'croquis-regression-60-'));
+    try {
+      const files: string[] = [];
+      for (let i = 1; i <= 60; i++) {
+        const filePath = path.join(tmpDir, `img-${String(i).padStart(3, '0')}.png`);
+        await fs.writeFile(filePath, VALID_1X1_PNG);
+        files.push(filePath);
+      }
+
+      await withPage('?lang=ko', [1280, 800], async (page) => {
+        await page.send('DOM.enable');
+        const { root } = await page.send('DOM.getDocument', { depth: -1 });
+        const { nodeId } = await page.send('DOM.querySelector', {
+          nodeId: root.nodeId,
+          selector: 'input[type="file"]:not([webkitdirectory])',
+        });
+        await page.send('DOM.setFileInputFiles', { nodeId, files });
+        await expect.poll(() => page.evaluate("document.querySelector('.folder-chip .chip-meta')?.textContent")).toBe('1 / 60');
+
+        // P1-1: step backward on stage to item 60 (pos 59), then open gallery -> must mount ONLY 12 thumbs (49-60), NOT 60!
+        await click(page, '.timer-group button[aria-label="이전"]');
+        await expect.poll(() => page.evaluate("document.querySelector('.folder-chip .chip-meta')?.textContent")).toBe('60 / 60');
+        await click(page, '.folder-chip');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.lib-gallery-thumb').length")).toBe(12);
+        await expect.poll(() => page.evaluate("document.querySelector('.lib-gallery-page-meta')?.textContent ?? ''")).toContain('49–60 / 60');
+        // Wrapping forward inside gallery back to item 1 mounts only 24 thumbs (page 1)
+        await click(page, '.lib-gallery-nav button[aria-label="다음 이미지"]');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.lib-gallery-thumb').length")).toBe(24);
+        await expect.poll(() => page.evaluate("document.querySelector('.lib-gallery-page-meta')?.textContent ?? ''")).toContain('1–24 / 60');
+        await click(page, '.folder-chip');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.pop-library')")).toBe(false);
+
+        // P1-2: .timer-readout 1st click opens MasterPopover, 2nd click closes it cleanly
+        await click(page, '.timer-readout');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.pop-master')")).toBe(true);
+        await click(page, '.timer-readout');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.pop-master')")).toBe(false);
+
+        // P2-4: Single mode custom input 00:00 snaps back to 00:05 and stays 00:05 on repeat commit
+        await click(page, '.timer-readout');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.pop-master')")).toBe(true);
+        await page.evaluate(`(() => {
+          const minInput = document.querySelectorAll('.pop-master .custom-row input')[0];
+          const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          proto.call(minInput, '0');
+          minInput.dispatchEvent(new Event('input', { bubbles: true }));
+          minInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        })()`);
+        await expect.poll(() => page.evaluate("Array.from(document.querySelectorAll('.pop-master .custom-row input')).map(i => i.value)")).toEqual(['00', '05']);
+        // Commit 00 seconds while already 00:05 -> must NOT get stuck at 00:00
+        await page.evaluate(`(() => {
+          const secInput = document.querySelectorAll('.pop-master .custom-row input')[1];
+          const proto = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+          proto.call(secInput, '0');
+          secInput.dispatchEvent(new Event('input', { bubbles: true }));
+          secInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        })()`);
+        await expect.poll(() => page.evaluate("Array.from(document.querySelectorAll('.pop-master .custom-row input')).map(i => i.value)")).toEqual(['00', '05']);
+
+        // P2-5: Class mode 6-step cap disables add button & deleting expanded stage closes editor
+        await click(page, '.pop-master .seg-item:nth-of-type(2)');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.stage-item').length")).toBe(4);
+        await click(page, '.pop-master .pop-actions-2 .pop-action:first-of-type');
+        await click(page, '.pop-master .pop-actions-2 .pop-action:first-of-type');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.stage-item').length")).toBe(6);
+        expect(await page.evaluate("document.querySelector('.pop-master .pop-actions-2 .pop-action:first-of-type')?.hasAttribute('disabled')")).toBe(true);
+        // Deleting the expanded 6th stage collapses the inline editor instead of opening another
+        await click(page, '.stage-editor .stage-del');
+        await expect.poll(() => page.evaluate("document.querySelectorAll('.stage-item').length")).toBe(5);
+        expect(await page.evaluate("!!document.querySelector('.stage-editor')")).toBe(false);
+
+        // P2-3: Starting class and switching to Single closes MasterPopover before ModeSwitchConfirm appears
+        await click(page, '.pop-master button.btn-primary');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.pop-master')")).toBe(false);
+        await click(page, '.mode-chip');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.pop-master')")).toBe(true);
+        await click(page, '.pop-master .seg-item:first-of-type');
+        await expect.poll(() => page.evaluate("!!document.querySelector('.modal')")).toBe(true);
+        expect(await page.evaluate("!!document.querySelector('.pop-master')")).toBe(false);
+      });
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true }).catch(() => {});
+    }
+  }, 45000);
 });

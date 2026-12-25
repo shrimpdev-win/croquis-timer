@@ -1,6 +1,5 @@
 /* Croquis Timer Setup — Obsidian Studio (dark) / Warm Alabaster (light).
-   Tokens mirror docs/design/apple-redesign/DESIGN.md; accent appears only on the
-   primary action, active switches and the progress fill. */
+   Accent appears only on the primary action, active switches and the progress fill. */
 *,
 *::before,
 *::after {

@@ -1,8 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Croquis Timer app icon - Opus x Gemini 2-vendor master (v2: artist nib draws the chronometer)
-       Geometry (Opus): superellipse n=4.2 squircle, 860px body / 8% transparent margin, 270deg conic arc that
-       peels off at 9 o'clock into a tapered ink stroke ending at the nib tip.
-       Metaphor and material (Gemini concept B): 45deg artist nib with slit and breather hole, brushed metal. -->
+  <!-- Croquis Timer application icon (small optical master) -->
   <defs>
     <linearGradient id="obsidian" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#1E2128"/>

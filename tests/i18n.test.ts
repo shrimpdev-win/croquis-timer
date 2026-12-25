@@ -40,7 +40,12 @@ const requiredV4 = {
   mini: 'moreMenu',
   control: 'exclude extendPlus flipV rotate',
 };
-const requiredKeys = [required, requiredV4].flatMap(groups => Object.entries(groups)
+const requiredV5 = {
+  library: 'gallery galleryEmpty galleryPreview galleryOpenOnStage galleryBroken galleryPrev galleryNext galleryClosePreview',
+  ribbon: 'timerSettings viewTools presets reset flipH miniOpacity extend15 autoClosePanels',
+  spotlight: 'title chip placeholder empty',
+};
+const requiredKeys = [required, requiredV4, requiredV5].flatMap(groups => Object.entries(groups)
   .flatMap(([group, names]) => names.split(' ').map(name => group + '.' + name)));
 const v4Slots = {
   'library.seenProgress': ['{seen}', '{total}'],

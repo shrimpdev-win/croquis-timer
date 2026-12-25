@@ -21,6 +21,7 @@ import { Switch } from '../ui/Switch';
 import { tipAttrs } from '../ui/Tooltip';
 
 const PREP_OPTIONS: ReadonlyArray<PrepSeconds> = [0, 3, 5, 10];
+const MAX_CLASS_STEPS = 6;
 /** Focus requests already acted on, so a remount never re-steals focus. */
 let handledFocusTick = 0;
 
@@ -51,6 +52,7 @@ export function MasterPopover({ app }: { app: CroquisApp }) {
       align="start"
       label={t('ribbon.timerSettings')}
       className="pop-master"
+      ignoreOutsideSelector=".timer-readout"
       anchor={
         <button
           type="button"
@@ -164,10 +166,14 @@ function SinglePane({ app }: { app: CroquisApp }) {
   const singleActive = app.timerMode === 'single';
   // No [Apply]: a field commits on blur / Enter and the new time applies at once.
   const applyCustom = (m: number, s: number) => {
-    setMin(m);
-    setSec(s);
     const total = m * 60 + s;
-    if (total !== app.duration || app.timerMode !== 'single') app.setDuration(total > 0 ? total : 5);
+    const clamped = total > 0 ? total : 5;
+    const nextMin = Math.floor(clamped / 60);
+    const nextSec = clamped % 60;
+    setMin(nextMin);
+    setSec(nextSec);
+    if (clamped !== app.duration || app.timerMode !== 'single') app.setDuration(clamped);
+    return { nextMin, nextSec };
   };
   return (
     <section className="pop-card" aria-label={t('timer.single')}>
@@ -188,13 +194,13 @@ function SinglePane({ app }: { app: CroquisApp }) {
       <span className="pop-section-label">{t('timer.custom')}</span>
       <div className="custom-row" role="group" aria-label={t('timer.custom')}>
         <label className="unit-field">
-          <NumberField value={min} min={0} max={99} pad={2} label={t('timer.minutes')} onCommit={(n) => applyCustom(n, sec)} />
+          <NumberField value={min} min={0} max={99} pad={2} label={t('timer.minutes')} onCommit={(n) => applyCustom(n, sec).nextMin} />
           <span className="unit-label" aria-hidden="true">
             {t('timer.customMinUnit')}
           </span>
         </label>
         <label className="unit-field">
-          <NumberField value={sec} min={0} max={59} pad={2} label={t('timer.seconds')} onCommit={(n) => applyCustom(min, n)} />
+          <NumberField value={sec} min={min === 0 ? 5 : 0} max={59} pad={2} label={t('timer.seconds')} onCommit={(n) => applyCustom(min, n).nextSec} />
           <span className="unit-label" aria-hidden="true">
             {t('timer.customSecUnit')}
           </span>
@@ -217,6 +223,8 @@ function ClassPane({ app, expanded, setExpanded, totals }: ClassPaneProps) {
   const routine = app.activeRoutine;
   const active = app.timerMode === 'class' && app.hasItems;
   const cur = active ? routine.steps[app.stageIdx] : undefined;
+  const deckCount = app.order.length;
+  const canAddStep = routine.steps.length < MAX_CLASS_STEPS;
 
   return (
     <>
@@ -252,7 +260,11 @@ function ClassPane({ app, expanded, setExpanded, totals }: ClassPaneProps) {
         </div>
         <div className="class-summary">
           <span className="class-summary-now">
-            {cur ? t('ribbon.classNow', { label: stepLabel(cur, t), done: fmtNum(Math.min(app.stageDone + 1, cur.count)), count: fmtNum(cur.count) }) : t('timer.classHint')}
+            {app.classDone
+              ? t('toast.classDone')
+              : cur
+                ? t('ribbon.classNow', { label: stepLabel(cur, t), done: fmtNum(Math.min(app.stageDone + 1, cur.count)), count: fmtNum(cur.count) })
+                : t('timer.classHint')}
           </span>
           <b className="num">
             {t('timer.stageCount', { n: fmtNum(routine.steps.length) })} · {fmtTotal(totals.sec)}
@@ -280,14 +292,15 @@ function ClassPane({ app, expanded, setExpanded, totals }: ClassPaneProps) {
                 </span>
                 <Ico id="i-chev-right" size={14} className="stage-chev" />
               </button>
-              {open && <StageEditor app={app} idx={idx} />}
+              {open && <StageEditor app={app} idx={idx} onRemoved={() => setExpanded(null)} />}
             </li>
           );
         })}
       </ul>
 
       <div className="pop-actions-2">
-        <button type="button" className="pop-action" onClick={() => {
+        <button type="button" className="pop-action" disabled={!canAddStep} onClick={() => {
+          if (!canAddStep) return;
           app.addStep();
           setExpanded(routine.steps.length);
         }}>
@@ -303,14 +316,17 @@ function ClassPane({ app, expanded, setExpanded, totals }: ClassPaneProps) {
         </button>
       </div>
 
-      {app.hasItems && app.items.length < totals.cards && (
+      {app.hasItems && deckCount > 0 && deckCount < totals.cards && (
         <p className="pop-hint" role="note">
-          {t('timer.repeatHint', { folder: fmtNum(app.items.length), routine: fmtNum(totals.cards) })}
+          {t('timer.repeatHint', { folder: fmtNum(deckCount), routine: fmtNum(totals.cards) })}
         </p>
       )}
 
       {app.isClassActive ? (
-        <Button size="md" variant="secondary" block icon="i-reset" onClick={app.startClass}>
+        <Button size="md" variant="secondary" block icon="i-reset" onClick={() => {
+          app.startClass();
+          app.setTimerPopoverOpen(false);
+        }}>
           {t('timer.restartRoutine')}
         </Button>
       ) : (
@@ -326,7 +342,7 @@ function ClassPane({ app, expanded, setExpanded, totals }: ClassPaneProps) {
 }
 
 /** Inline stage editor (no nested popover): name, duration pills, count stepper, delete. */
-function StageEditor({ app, idx }: { app: CroquisApp; idx: number }) {
+function StageEditor({ app, idx, onRemoved }: { app: CroquisApp; idx: number; onRemoved: () => void }) {
   const { t, fmtDur } = useT();
   const routine = app.activeRoutine;
   const st = routine.steps[idx];
@@ -368,7 +384,10 @@ function StageEditor({ app, idx }: { app: CroquisApp; idx: number }) {
           </button>
         </div>
         <span className="stepper-unit">{t('ribbon.cardsUnit')}</span>
-        <button type="button" className="stage-del" disabled={routine.steps.length <= 1} onClick={() => app.removeStep(idx)}>
+        <button type="button" className="stage-del" disabled={routine.steps.length <= 1} onClick={() => {
+          app.removeStep(idx);
+          onRemoved();
+        }}>
           <Ico id="i-trash" size={12} />
           {t('timer.removeStep')}
         </button>

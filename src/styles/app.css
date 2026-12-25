@@ -93,8 +93,8 @@
   :root[data-tip-warm] .has-tip[data-tip]:hover::after { animation: none; opacity: 1; }
   .has-tip[data-tip-pos='bottom']:hover::after, .has-tip[data-tip-pos='bottom']:focus-visible::after { top: calc(100% + var(--sp-1h)); }
   .has-tip[data-tip-pos='top']:hover::after, .has-tip[data-tip-pos='top']:focus-visible::after { bottom: calc(100% + var(--sp-1h)); }
-  .has-tip[data-tip-align='start']:hover::after { left: 0; translate: none; }
-  .has-tip[data-tip-align='end']:hover::after { left: auto; right: 0; translate: none; }
+  .has-tip[data-tip-align='start']:hover::after, .has-tip[data-tip-align='start']:focus-visible::after { left: 0; translate: none; }
+  .has-tip[data-tip-align='end']:hover::after, .has-tip[data-tip-align='end']:focus-visible::after { left: auto; right: 0; translate: none; }
   .has-tip[aria-expanded='true']::after, .has-tip[aria-expanded='true']:hover::after,
   .has-tip[aria-expanded='true']:focus-visible::after, .has-tip:active::after, .has-tip:active:hover::after { display: none; }
   @keyframes tip-in { to { opacity: 1; } }
@@ -265,12 +265,6 @@
   }
   .field:focus { border-color: var(--accent); }
   .field-num { text-align: center; font-variant-numeric: tabular-nums; }
-  .select { position: relative; display: block; min-width: 0; }
-  .select > .pop-anchor { display: flex; width: 100%; }
-  .select-el { display: flex; align-items: center; width: 100%; padding-right: var(--sp-6); cursor: pointer; text-align: start; }
-  .select-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .select-chev { position: absolute; right: var(--sp-2); top: 50%; translate: 0 -50%; color: var(--label-2); pointer-events: none; }
-  .pop-menu.select-pop { min-width: 100%; max-height: var(--pop-max-h); overflow-y: auto; }
 
   /* ---- Segmented: equal items, one sliding thumb ---- */
   .seg {
@@ -555,7 +549,7 @@
     position: absolute; z-index: var(--z-overlay); top: calc(var(--ribbon-h) + var(--sp-2)); left: 50%; translate: -50% 0;
     width: min(var(--sheet-w), calc(100% - var(--sp-6))); display: flex; flex-direction: column; gap: var(--sp-2); pointer-events: none;
   }
-  .notice, .toast, .scan-chip, .stage-banner, .mini-banner {
+  .notice, .toast, .stage-banner, .mini-banner {
     background: var(--glass-regular-bg); -webkit-backdrop-filter: var(--glass-blur-regular); backdrop-filter: var(--glass-blur-regular);
     border: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 var(--glass-highlight), var(--glass-shadow);
   }
@@ -577,7 +571,6 @@
   .toast-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .toast-warn .ico { color: var(--warning); }
   .toast-error .ico { color: var(--danger); }
-  .scan-chip { position: absolute; z-index: var(--z-overlay); top: calc(var(--ribbon-h) + var(--sp-3)); right: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); height: var(--h-xs); padding: 0 var(--sp-3); border-radius: var(--r-pill); font-size: var(--fs-caption1); color: var(--label-2); }
   .drop-overlay {
     position: absolute; z-index: var(--z-overlay); inset: calc(var(--ribbon-h) + var(--sp-3)) var(--sp-3) var(--sp-3);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2);
@@ -689,7 +682,14 @@
     .onboard { padding: var(--sp-5) var(--sp-5) var(--sp-4); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .ribbon, .photo-meta, .rb-progress i, .stage-chev { transition-duration: 0ms; }
+    .ribbon, .photo-meta, .rb-progress i, .stage-chev, .pop, .seg-thumb, .switch-thumb, .toast, .frame-layer,
+    .btn, .ibtn, .rb-chip, .timer-readout, .play-btn, .cmd-chip, .pill, .preset-chip, .time-pill, .routine-pill,
+    .view-tile, .pop-action, .grouped-row, .stepper-btn, .stage-del, .meta-zoom, .link-btn, .seg-item, .winbtn {
+      transition-duration: 0ms;
+    }
+    .has-tip[data-tip]:hover::after, .has-tip[data-tip]:focus-visible::after { animation: none; opacity: 1; }
+    :is(.btn, .ibtn, .rb-chip, .timer-readout, .play-btn, .cmd-chip, .pill, .preset-chip, .time-pill, .routine-pill, .view-tile,
+      .pop-action, .stepper-btn, .stage-del, .meta-zoom):active:not(:disabled) { transform: none; }
   }
   @media (forced-colors: active) {
     .ribbon::before, .pop, .notice, .toast { border: 1px solid CanvasText; }

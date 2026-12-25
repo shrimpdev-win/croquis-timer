@@ -959,7 +959,7 @@ export function useCroquisApp(): CroquisAppController {
   function setTimerMode(timerMode: TimerMode) {
     if (preferences.current.timerMode === timerMode) return;
     if (timerMode === 'single' && classActiveNow()) {
-      change({ pendingModeSwitch: { targetSec: preferences.current.duration } });
+      change({ pendingModeSwitch: { targetSec: preferences.current.duration }, timerPopoverOpen: false });
       return;
     }
     if (!setPreferences({ timerMode })) return;

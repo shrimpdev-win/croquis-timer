@@ -11,6 +11,8 @@ interface PopoverProps {
   label: string;
   kind?: 'panel' | 'menu';
   className?: string;
+  /** Optional selector for external trigger(s) whose clicks should not be treated as outside clicks. */
+  ignoreOutsideSelector?: string;
 }
 
 /**
@@ -28,6 +30,7 @@ export function Popover({
   label,
   kind = 'panel',
   className,
+  ignoreOutsideSelector,
 }: PopoverProps) {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -49,7 +52,9 @@ export function Popover({
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) onClose();
+      const target = e.target as Node | null;
+      if (ignoreOutsideSelector && target instanceof Element && target.closest(ignoreOutsideSelector)) return;
+      if (wrapRef.current && target && !wrapRef.current.contains(target)) onClose();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
@@ -65,7 +70,7 @@ export function Popover({
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open, onClose]);
+  }, [open, onClose, ignoreOutsideSelector]);
 
   return (
     <span className="pop-anchor" ref={wrapRef}>

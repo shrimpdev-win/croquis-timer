@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import { useT } from '../i18n';
 import { fmtClock } from '../i18n/format';
 import { Ico } from './Icons';
@@ -6,7 +6,7 @@ import { LibraryPopover } from './ribbon/LibraryPopover';
 import { MasterPopover } from './ribbon/MasterPopover';
 import { SettingsPopover } from './ribbon/SettingsPopover';
 import { ViewPopover } from './ribbon/ViewPopover';
-import { STAGE_TONES, MOD_KEY, cardProgress, type CroquisApp } from './shared';
+import { STAGE_TONES, MOD_KEY, cardProgress, nextValueMode, type CroquisApp } from './shared';
 import { IconButton } from './ui/IconButton';
 import { tipAttrs } from './ui/Tooltip';
 import { WindowControls } from './WindowControls';
@@ -88,7 +88,19 @@ export function TitleBar({ app }: { app: CroquisApp }) {
       <div className="rb-right" data-tauri-drag-region>
         <div className="rb-quick" role="group" aria-label={t('view.section')}>
           <IconButton icon="i-gray" size={28} label={t('control.gray')} shortcut="G" pressed={app.gray} onClick={app.toggleGray} />
-          <IconButton icon="i-value" size={28} label={t('shortcuts.compare')} shortcut="V" pressed={app.compare} onClick={app.toggleCompare} />
+          <IconButton
+            icon="i-value"
+            size={28}
+            label={t('shortcuts.compare')}
+            shortcut="V"
+            pressed={app.compare}
+            onClick={app.toggleCompare}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              app.setValueMode(nextValueMode(app.valueMode));
+              if (!app.compare) app.toggleCompare();
+            }}
+          />
           <IconButton icon="i-flip" size={28} label={t('ribbon.flipH')} shortcut="F" pressed={app.flip} onClick={app.toggleFlip} />
           <IconButton icon="i-grid" size={28} label={t('control.grid')} shortcut="O" pressed={app.grid !== 'off'} onClick={app.cycleGrid} />
         </div>
@@ -98,7 +110,7 @@ export function TitleBar({ app }: { app: CroquisApp }) {
         <IconButton
           icon="i-pin"
           size={28}
-          label={app.pinned ? t('titlebar.pinOn') : t('titlebar.pinOff')}
+          label={app.pinned ? t('titlebar.pinOff') : t('titlebar.pinOn')}
           tipAlign="end"
           pressed={app.pinned}
           className="rb-pin"
@@ -121,9 +133,11 @@ export function TitleBar({ app }: { app: CroquisApp }) {
 
 /** 2px hairline on the ribbon's bottom edge — `transform: scaleX()` only (no width reflow); snaps back on a new card. */
 function RibbonProgress({ frac, warn, tone, label, visible }: { frac: number; warn: boolean; tone: string; label: string; visible: boolean }) {
-  const last = useRef(frac);
-  const rewind = frac < last.current - 0.001;
-  last.current = frac;
+  const prevRef = useRef(frac);
+  const rewind = frac < prevRef.current - 0.001;
+  useEffect(() => {
+    prevRef.current = frac;
+  }, [frac]);
   const style = { transform: `scaleX(${frac.toFixed(4)})` } as CSSProperties;
   return (
     <div

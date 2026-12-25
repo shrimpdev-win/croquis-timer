@@ -1,8 +1,8 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { useT, type MessageKey } from '../../i18n';
 import type { GridColor, ZenTimerMode } from '../../types/croquis';
 import { Ico, type IconId } from '../Icons';
-import { GRID_IDS, MINI_OPACITY_MIN, VALUE_MODES, gridKey, valueHintKey, valueModeKey, zoomToPct, type CroquisApp } from '../shared';
+import { GRID_IDS, MINI_OPACITY_MIN, VALUE_MODES, gridKey, nextValueMode, valueHintKey, valueModeKey, zoomToPct, type CroquisApp } from '../shared';
 import { Kbd } from '../ui/Kbd';
 import { Popover } from '../ui/Popover';
 import { Segmented } from '../ui/Segmented';
@@ -43,16 +43,17 @@ export function FilledRange({ value, min, max, step, label, disabled, onChange }
   );
 }
 
-function Tile({ icon, label, kbd, pressed, onClick, children }: {
+function Tile({ icon, label, kbd, pressed, onClick, onContextMenu, children }: {
   icon: IconId;
   label: string;
   kbd?: string;
   pressed: boolean;
   onClick: () => void;
+  onContextMenu?: (e: MouseEvent<HTMLButtonElement>) => void;
   children?: ReactNode;
 }) {
   return (
-    <button type="button" className="view-tile" aria-pressed={pressed} onClick={onClick}>
+    <button type="button" className="view-tile" aria-pressed={pressed} onClick={onClick} onContextMenu={onContextMenu}>
       <Ico id={icon} size={16} />
       <span className="view-tile-label">{label}</span>
       {children}
@@ -111,10 +112,31 @@ export function ViewPopover({ app }: { app: CroquisApp }) {
 
         <div className="tile-grid">
           <Tile icon="i-gray" label={t('control.gray')} kbd="G" pressed={app.gray} onClick={app.toggleGray} />
-          <Tile icon="i-value" label={t('shortcuts.compare')} kbd="V" pressed={app.compare} onClick={app.toggleCompare} />
+          <Tile
+            icon="i-value"
+            label={t('shortcuts.compare')}
+            kbd="V"
+            pressed={app.compare}
+            onClick={app.toggleCompare}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              app.setValueMode(nextValueMode(app.valueMode));
+              if (!app.compare) app.toggleCompare();
+            }}
+          />
           <Tile icon="i-flip" label={t('ribbon.flipH')} kbd="F" pressed={app.flip} onClick={app.toggleFlip} />
           <Tile icon="i-flip-v" label={t('control.flipV')} kbd="⇧F" pressed={app.flipV} onClick={app.toggleFlipV} />
-          <Tile icon="i-rotate" label={t('control.rotate')} kbd="E" pressed={app.rotation !== 0} onClick={() => app.rotateBy(90)}>
+          <Tile
+            icon="i-rotate"
+            label={t('control.rotate')}
+            kbd="E"
+            pressed={app.rotation !== 0}
+            onClick={() => app.rotateBy(90)}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              app.rotateBy(-90);
+            }}
+          >
             {app.rotation !== 0 && <span className="view-tile-meta num">{app.rotation}°</span>}
           </Tile>
           <Tile icon="i-zen" label={t('shortcuts.zen')} kbd="Z" pressed={app.zen} onClick={app.toggleZen} />

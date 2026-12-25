@@ -38,18 +38,23 @@ Get the Windows 10/11 installer from the official site:
 
 The Modern Custom WebView2 Setup installs the app for the current user (no administrator rights needed), adapts automatically to Windows Dark/Light mode and Korean/English, and lets you choose **Start at Windows sign-in** and **Desktop shortcut** options. On first launch you see a calm gallery canvas with a 48px top ribbon — choose a folder, drop image files on the window, or press **Ctrl+K** for Spotlight.
 
-| Spotlight command bar (`Ctrl+K`) | Timer & class popover (`B`) |
+| Spotlight command bar (`Ctrl+K`) | Library mini gallery |
 |---|---|
-| ![Instant zero-delay Spotlight command bar with fuzzy search](docs/screenshots/spotlight.png) | ![Master timer and class popover with inline stage editing](docs/screenshots/master-class.png) |
+| ![Instant zero-delay Spotlight command bar with fuzzy search](docs/screenshots/spotlight.png) | ![Lightweight virtualized mini gallery with preview and stage jump](docs/screenshots/library-gallery.png) |
 
-| Value comparison (`V`) | ⚙ Settings |
+| Timer & class popover (`B`) | Value comparison (`V`) |
 |---|---|
-| ![Original and grayscale side by side](docs/screenshots/value-compare.png) | ![Language, theme, sound and shortcuts in one popover](docs/screenshots/settings.png) |
+| ![Master timer and class popover with inline stage editing](docs/screenshots/master-class.png) | ![Original and grayscale side by side](docs/screenshots/value-compare.png) |
+
+| ⚙ Settings |
+|---|
+| ![Language, theme, sound, always-on-top and shortcuts in one popover](docs/screenshots/settings.png) |
 
 ## Features
 
 - **Zero-chrome canvas & 48px Liquid Glass top ribbon.** No permanent sidebars or bottom bars — your reference photo fills the window in Dark Obsidian or Light Warm Alabaster, while Library, Timer/Class, View Tools and Settings open on demand as frosted popovers with a live 2px progress line along the ribbon edge.
 - **Instant `Ctrl+K` Spotlight command bar.** Zero-delay (`0ms`) command palette with bilingual English/Korean fuzzy matching and Hangul initial-consonant search (`ㅎㅂ`, `ㄱㄹㄷ`) to run any preset, class, view transform, recent folder or setting from the keyboard.
+- **Lightweight library mini gallery.** Browse thumbnails in a bounded 24-card sliding page window (safe even on multi-thousand-photo folders), inspect a live preview with arrow keys, isolate broken images cleanly, and jump straight to any pose on the stage.
 - **Your own photos, nothing uploaded.** Pick a whole folder (with or without subfolders) or individual files. JPEG, PNG, WebP, GIF, BMP and AVIF are supported. Natural sort puts `pose_2.jpg` before `pose_10.jpg`.
 - **Single timer or class.** 30 s / 1 min / 2 min / 5 min presets or any custom time from 5 s to 99:59. A class chains up to six stages with inline stage editing inside the Timer & Class popover; the built-in 27-minute standard class runs 30 s × 6 → 1 min × 6 → 2 min × 4 → 5 min × 2 (18 cards).
 - **Breathing room.** A 3-second start countdown, optional prep time between cards with a blurred preview of the next photo, a stage-change banner, and ↑ / ↓ to add or remove 15 s on the current card.

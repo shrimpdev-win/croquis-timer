@@ -5,7 +5,7 @@ interface NumberFieldProps {
   min: number;
   max: number;
   label: string;
-  onCommit: (v: number) => void;
+  onCommit: (v: number) => number | void;
   onEnter?: (committed: number) => void;
   pad?: number;
   className?: string;
@@ -24,9 +24,10 @@ export function NumberField({ value, min, max, label, onCommit, onEnter, pad, cl
 
   const commit = () => {
     const n = clamp(Math.round(Number(draft) || 0), min, max);
-    setDraft(show(n));
-    if (n !== value) onCommit(n);
-    return n;
+    const accepted = n !== value ? onCommit(n) : undefined;
+    const finalVal = typeof accepted === 'number' ? accepted : n;
+    setDraft(show(finalVal));
+    return finalVal;
   };
 
   return (
@@ -46,8 +47,8 @@ export function NumberField({ value, min, max, label, onCommit, onEnter, pad, cl
         if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
           e.preventDefault();
           const n = clamp((Number(draft) || 0) + (e.key === 'ArrowUp' ? 1 : -1), min, max);
-          setDraft(show(n));
-          onCommit(n);
+          const accepted = onCommit(n);
+          setDraft(show(typeof accepted === 'number' ? accepted : n));
         }
       }}
     />

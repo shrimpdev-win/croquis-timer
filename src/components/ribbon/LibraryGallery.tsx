@@ -19,11 +19,16 @@ function itemBookmarkKey(item: ImageItem): string {
   return item.path || item.url || '';
 }
 
-function initialVisibleCount(pos: number): number {
-  return Math.max(GALLERY_PAGE_SIZE, Math.ceil((Math.max(0, pos) + 1) / GALLERY_PAGE_SIZE) * GALLERY_PAGE_SIZE);
+let brokenCacheSource: CroquisApp['source'] = null;
+let brokenCacheKeys: Record<string, true> = {};
+
+function pageForPos(pos: number, total: number): number {
+  if (total <= 0) return 0;
+  const clamped = Math.min(Math.max(0, pos), total - 1);
+  return Math.floor(clamped / GALLERY_PAGE_SIZE);
 }
 
-/** Lightweight mini gallery inside LibraryPopover: thumbnail grid, preview panel, and stage jump. */
+/** Lightweight mini gallery inside LibraryPopover: O(1) sliding page grid, preview panel, and stage jump. */
 export function LibraryGallery({ app, onJump }: { app: CroquisApp; onJump?: () => void }) {
   const { t, fmtNum } = useT();
   const rootRef = useRef<HTMLElement>(null);
@@ -50,8 +55,15 @@ export function LibraryGallery({ app, onJump }: { app: CroquisApp; onJump?: () =
   const [selectedPos, setSelectedPos] = useState<number | null>(() =>
     app.hasItems && app.order.length > 0 ? Math.min(Math.max(0, app.pos), app.order.length - 1) : null
   );
-  const [visibleCount, setVisibleCount] = useState<number>(() => initialVisibleCount(app.pos));
-  const [brokenMap, setBrokenMap] = useState<Record<string, true>>({});
+  const [pageIdx, setPageIdx] = useState<number>(() => pageForPos(app.pos, app.order.length));
+  const [brokenMap, setBrokenMap] = useState<Record<string, true>>(() =>
+    brokenCacheSource === app.source ? { ...brokenCacheKeys } : {}
+  );
+
+  const pageCount = Math.max(1, Math.ceil(entries.length / GALLERY_PAGE_SIZE));
+  const safePageIdx = Math.min(pageIdx, pageCount - 1);
+  const pageStart = safePageIdx * GALLERY_PAGE_SIZE;
+  const pageEnd = Math.min(entries.length, pageStart + GALLERY_PAGE_SIZE);
 
   const prevSyncRef = useRef<{ source: CroquisApp['source']; order: CroquisApp['order'] } | null>(null);
   useEffect(() => {
@@ -61,26 +73,38 @@ export function LibraryGallery({ app, onJump }: { app: CroquisApp; onJump?: () =
 
     if (entries.length === 0 || !app.hasItems) {
       setSelectedPos(null);
+      setPageIdx(0);
     } else if (sourceOrOrderChanged) {
-      setSelectedPos(Math.min(Math.max(0, app.pos), entries.length - 1));
+      const clamped = Math.min(Math.max(0, app.pos), entries.length - 1);
+      setSelectedPos(clamped);
+      setPageIdx(pageForPos(clamped, entries.length));
     } else {
       setSelectedPos((cur) => (cur === null ? null : Math.min(cur, entries.length - 1)));
-    }
-
-    if (sourceOrOrderChanged) {
-      setVisibleCount(initialVisibleCount(app.pos));
+      setPageIdx((cur) => Math.min(cur, Math.max(0, Math.ceil(entries.length / GALLERY_PAGE_SIZE) - 1)));
     }
   }, [app.source, app.order, app.hasItems, app.pos, entries.length]);
 
   useEffect(() => {
-    setBrokenMap({});
+    if (brokenCacheSource !== app.source) {
+      brokenCacheSource = app.source;
+      brokenCacheKeys = {};
+      setBrokenMap({});
+    }
   }, [app.source]);
 
-  const markBroken = useCallback((key: string) => {
-    setBrokenMap((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
-  }, []);
+  const markBroken = useCallback(
+    (key: string) => {
+      if (brokenCacheSource !== app.source) {
+        brokenCacheSource = app.source;
+        brokenCacheKeys = {};
+      }
+      brokenCacheKeys[key] = true;
+      setBrokenMap((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+    },
+    [app.source]
+  );
 
-  const visibleEntries = useMemo(() => entries.slice(0, visibleCount), [entries, visibleCount]);
+  const visibleEntries = useMemo(() => entries.slice(pageStart, pageEnd), [entries, pageStart, pageEnd]);
   const selectedEntry = selectedPos !== null ? entries[selectedPos] ?? null : null;
   const selectedSrc = selectedEntry ? imageSrc(selectedEntry.item, app.isNative) : '';
   const isSelectedBroken = selectedEntry ? Boolean(selectedEntry.item.broken || brokenMap[selectedEntry.key] || !selectedSrc) : false;
@@ -97,16 +121,14 @@ export function LibraryGallery({ app, onJump }: { app: CroquisApp; onJump?: () =
   const selectAndScroll = useCallback(
     (nextPos: number, focusThumb: boolean) => {
       setSelectedPos(nextPos);
-      if (nextPos >= visibleCount) {
-        setVisibleCount(Math.ceil((nextPos + 1) / GALLERY_PAGE_SIZE) * GALLERY_PAGE_SIZE);
-      }
+      setPageIdx(pageForPos(nextPos, entries.length));
       requestAnimationFrame(() => {
         const btn = rootRef.current?.querySelector<HTMLButtonElement>(`[data-gallery-pos="${nextPos}"]`);
         btn?.scrollIntoView({ block: 'nearest' });
         if (focusThumb) btn?.focus();
       });
     },
-    [visibleCount]
+    [entries.length]
   );
 
   const movePreview = useCallback(
@@ -290,7 +312,7 @@ export function LibraryGallery({ app, onJump }: { app: CroquisApp; onJump?: () =
                     title={entry.item.name}
                     onClick={() => setSelectedPos(entry.orderPos)}
                     onDoubleClick={() => {
-                      if (!isBroken) jumpTo(entry.orderPos);
+                      if (!isBroken && entry.orderPos !== app.pos) jumpTo(entry.orderPos);
                     }}
                   >
                     {isBroken ? (
@@ -319,15 +341,28 @@ export function LibraryGallery({ app, onJump }: { app: CroquisApp; onJump?: () =
         </div>
       )}
 
-      {!app.scanning && entries.length > visibleCount && (
-        <Button
-          variant="secondary"
-          size="sm"
-          block
-          onClick={() => setVisibleCount((v) => v + GALLERY_PAGE_SIZE)}
-        >
-          {t('library.galleryShowMore', { n: fmtNum(entries.length - visibleCount) })}
-        </Button>
+      {!app.scanning && pageCount > 1 && (
+        <div className="lib-gallery-pager" role="navigation" aria-label={t('library.gallery')}>
+          <IconButton
+            icon="i-prev"
+            size={28}
+            label={t('control.prev')}
+            tip={false}
+            disabled={safePageIdx <= 0}
+            onClick={() => setPageIdx((p) => Math.max(0, p - 1))}
+          />
+          <span className="lib-gallery-page-meta num">
+            {fmtNum(pageStart + 1)}–{fmtNum(pageEnd)} / {fmtNum(entries.length)}
+          </span>
+          <IconButton
+            icon="i-next"
+            size={28}
+            label={t('control.next')}
+            tip={false}
+            disabled={safePageIdx >= pageCount - 1}
+            onClick={() => setPageIdx((p) => Math.min(pageCount - 1, p + 1))}
+          />
+        </div>
       )}
     </section>
   );

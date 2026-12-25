@@ -362,14 +362,33 @@ impl Drop for TempDir {
                 return;
             }
             if self.payload.is_some() {
-                let Ok(file) = self.checked_payload(true) else {
-                    return;
-                };
-                if delete_by_handle(&file).is_ok() {
-                    drop(file);
-                    let _ = delete_by_handle(&self.dir.handle);
+                match self.checked_payload(true) {
+                    Ok(file) => match delete_by_handle(&file) {
+                        Ok(()) => {
+                            drop(file);
+                            let _ = delete_by_handle(&self.dir.handle);
+                            return;
+                        }
+                        Err(e) if e.kind() == io::ErrorKind::InvalidData => return,
+                        Err(_) => {
+                            drop(file);
+                            thread::sleep(Duration::from_millis(100));
+                            continue;
+                        }
+                    },
+                    Err(e)
+                        if matches!(
+                            e.kind(),
+                            io::ErrorKind::InvalidData | io::ErrorKind::NotFound
+                        ) =>
+                    {
+                        return;
+                    }
+                    Err(_) => {
+                        thread::sleep(Duration::from_millis(100));
+                        continue;
+                    }
                 }
-                return;
             }
             match self
                 .remove_profile_contents()

@@ -19,7 +19,6 @@ export type IconId =
   | 'i-zen'
   | 'i-star'
   | 'i-reveal'
-  | 'i-pass'
   | 'i-edit'
   | 'i-swap'
   | 'i-sun'
@@ -27,11 +26,7 @@ export type IconId =
   | 'i-moon'
   | 'i-x'
   | 'i-alert'
-  | 'i-clock'
   | 'i-shield'
-  | 'i-frame'
-  | 'i-panel-open'
-  | 'i-panel-close'
   | 'i-chev-down'
   | 'i-check'
   | 'i-more'
@@ -56,8 +51,7 @@ export type IconId =
   | 'i-minus'
   | 'i-trash'
   | 'i-recap'
-  | 'i-arrow-right'
-  | 'i-command';
+  | 'i-arrow-right';
 
 /**
  * SVG sprite. Mounted once at the app root (tone filters live with the stage: they depend on the threshold).
@@ -88,9 +82,6 @@ export function IconDefs() {
       <symbol id="i-search" viewBox="0 0 24 24">
         <circle cx="10.5" cy="10.5" r="6.5" />
         <path d="M15.5 15.5 20 20" />
-      </symbol>
-      <symbol id="i-command" viewBox="0 0 24 24">
-        <path d="M9 9V6.5A2.5 2.5 0 1 0 6.5 9H9zm0 0h6m-6 0v6m6-6V6.5A2.5 2.5 0 1 1 17.5 9H15zm0 0v6m0 0h2.5a2.5 2.5 0 1 1-2.5 2.5V15zm0 0H9m0 0v2.5A2.5 2.5 0 1 1 6.5 15H9z" />
       </symbol>
       <symbol id="i-sliders" viewBox="0 0 24 24">
         <path d="M4 8h16M4 16h16" />
@@ -207,10 +198,6 @@ export function IconDefs() {
         <path d="M3 19V6a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v3" />
         <path d="M14 14h7v7M21 14l-8 8" />
       </symbol>
-      <symbol id="i-pass" viewBox="0 0 24 24">
-        <path d="M5 4l5.5 15 2.2-6.3L19 10.5Z" />
-        <path d="M3 3l18 18" />
-      </symbol>
       <symbol id="i-edit" viewBox="0 0 24 24">
         <path d="M4 20h4L19 9l-4-4L4 16Z" />
         <path d="M13.5 6.5l4 4" />
@@ -236,24 +223,9 @@ export function IconDefs() {
         <path d="M12 3.5l9.5 16.5h-19z" />
         <path d="M12 10v4.5M12 17.3v.2" />
       </symbol>
-      <symbol id="i-clock" viewBox="0 0 24 24">
-        <circle cx="12" cy="13" r="7.5" />
-        <path d="M12 9v4l2.5 2M10 2.5h4" />
-      </symbol>
       <symbol id="i-shield" viewBox="0 0 24 24">
         <path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z" />
         <path d="M8.8 12l2.2 2.2 4.2-4.4" />
-      </symbol>
-      <symbol id="i-frame" viewBox="0 0 24 24">
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2" strokeDasharray="3 2.5" />
-      </symbol>
-      <symbol id="i-panel-open" viewBox="0 0 24 24">
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-        <path d="M9 4.5v15M13 10l2 2-2 2" />
-      </symbol>
-      <symbol id="i-panel-close" viewBox="0 0 24 24">
-        <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
-        <path d="M9 4.5v15M15 10l-2 2 2 2" />
       </symbol>
       <symbol id="i-chev-down" viewBox="0 0 24 24">
         <path d="M7 10l5 5 5-5" />
